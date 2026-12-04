@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ARS_TRANSFER_FEE, CRYPTO_NETWORK_TRANSFER_FEE, CRYPTO_WITHDRAWAL_MINIMUM, USDT_WITHDRAWAL_FEE_USD } from '../src/fees';
 
 describe('transfer fees', () => {
-  it('names one fixed crypto fee per network and leaves the amount for Slot', () => {
-    expect(Object.keys(CRYPTO_NETWORK_TRANSFER_FEE).sort()).toEqual(['BEP20', 'ERC20', 'SPL', 'TRC20']);
-    for (const row of Object.values(CRYPTO_NETWORK_TRANSFER_FEE)) {
-      expect(row.asset).toBe('USDT');
-      expect(row.amount).toBeNull();
-    }
+  it('charges a flat USD fee per network, base of 10 already included', () => {
+    expect(CRYPTO_NETWORK_TRANSFER_FEE.TRC20).toEqual({ asset: 'USD', amount: '13' });
+    expect(CRYPTO_NETWORK_TRANSFER_FEE.BNB).toEqual({ asset: 'USD', amount: '11' });
+    expect(CRYPTO_NETWORK_TRANSFER_FEE.SOL).toEqual({ asset: 'USD', amount: '11' });
   });
 
   it('charges a flat 400 ARS on a peso transfer, whatever the size', () => {
