@@ -108,6 +108,9 @@ export interface ActivityDetail {
   method?: string;
   rate?: string;
   reference?: string;
+  /** Set when the movement is settled through Vita Orchestrator. */
+  provider?: 'vita';
+  cvu?: string;
 }
 
 export interface ActivityItem {
@@ -224,6 +227,17 @@ export interface CashDepositRequest {
   accountId: string;
   currency: FiatCode;
   amount: Amount;
+  /** Payer CUIT/CUIL. Required for ARS deposits through Vita Orchestrator. */
+  cuit?: string;
+}
+export interface VitaDepositInstructions {
+  payinId: string;
+  walletId: string;
+  walletName: string;
+  cvu: string;
+  alias: string;
+  holdArs: number;
+  network: 'TRC20';
 }
 export interface FiatTransferResult {
   fiatTransferId: string;
@@ -231,6 +245,8 @@ export interface FiatTransferResult {
   status: 'PENDING' | 'MATCHED' | 'SETTLED' | 'RETURNED' | 'FAILED';
   etaText: string;
   activityId: string;
+  /** Present when the deposit was opened on Vita Orchestrator. */
+  vita?: VitaDepositInstructions;
 }
 export interface Beneficiary {
   id: string;
@@ -254,6 +270,14 @@ export interface PublicConfig {
   mode: 'mock' | 'testnet' | 'mainnet';
   /** Cash rails and wallet imports are only live where their real integrations exist. */
   features: { cash: boolean; imports: boolean; telegram: boolean; cards: boolean };
+  /** Present when ARS payins, the 50,000 ARS hold and USDT TRC20 payouts go through Vita. */
+  vita?: {
+    provider: 'vita';
+    holdArs: number;
+    monthlyLimitUsd: number;
+    usdtNetwork: 'TRC20';
+    collectionWallets: number;
+  };
   cards?: {
     provider: 'cryptocardium' | 'mock';
     issueVirtualUsd: string;

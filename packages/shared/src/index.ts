@@ -12,3 +12,4 @@ export * from './rails';
 export * from './recovery';
 export * from './totp';
 export * from './validators';
+export * from './vita';

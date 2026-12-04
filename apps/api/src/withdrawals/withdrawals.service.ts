@@ -71,6 +71,9 @@ export class WithdrawalsService implements OnModuleInit {
   private validate(body: WithdrawalBody) {
     const asset = String(body.asset ?? '').toUpperCase();
     const chain = String(body.chain ?? '') as ChainId;
+    if (this.config.vitaEnabled && asset === 'USDT' && chain !== 'tron') {
+      return fail('UNSUPPORTED_CHAIN', 'USDT se retira solo por TRC20 (Vita Orchestrator).', 'chain');
+    }
     if (!isCrypto(asset) || !(chain in CHAINS) || !this.chains.chainsFor(asset).includes(chain)) {
       return fail('UNSUPPORTED_CHAIN', `${asset} isn’t available on that network`, 'chain');
     }

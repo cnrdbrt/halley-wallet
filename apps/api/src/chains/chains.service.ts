@@ -45,7 +45,7 @@ class MockChainAdapter implements ChainAdapter {
 export class ChainsService {
   private readonly adapters = new Map<ChainId, ChainAdapter>();
 
-  constructor(@Inject(CONFIG) config: Config, signer: SignerClient) {
+  constructor(@Inject(CONFIG) private readonly config: Config, signer: SignerClient) {
     for (const chain of CHAIN_IDS) {
       if (!config.networks) this.adapters.set(chain, new MockChainAdapter(chain, config.MOCK_WITHDRAWAL_MS));
       else if (chain === 'tron') this.adapters.set(chain, new TronAdapter(config.networks.tron, signer, config.TRONGRID_API_KEY));
@@ -64,6 +64,13 @@ export class ChainsService {
 
   /** The chains an asset can actually move on in this network (e.g. no USDT-on-Solana on devnet without a test mint). */
   chainsFor(asset: CryptoSymbol): ChainId[] {
-    return getCrypto(asset).chains.filter((c) => this.get(c).supports(asset));
+    const chains = getCrypto(asset).chains.filter((c) => this.get(c).supports(asset));
+    // Vita settles Tether on TRC20 only. Other assets keep every chain the adapter supports.
+    if (this.vitaUsdtOnly && asset === 'USDT') return chains.filter((c) => c === 'tron');
+    return chains;
+  }
+
+  private get vitaUsdtOnly() {
+    return this.config.vitaEnabled;
   }
 }

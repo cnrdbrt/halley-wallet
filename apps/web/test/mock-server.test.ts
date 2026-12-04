@@ -230,6 +230,23 @@ describe('cash', () => {
     expect((await api.activity.get(dep.activityId)).status).toBe('DONE');
   });
 
+  it('opens an ARS deposit on the Vita wallet with the lowest monthly volume', async () => {
+    const { main } = await signup();
+    await expectApiError(api.cash.deposit({ accountId: main.id, currency: 'ARS', amount: '5000' }, 'ars0'), 'INVALID_CUIT');
+    const dep = await api.cash.deposit({ accountId: main.id, currency: 'ARS', amount: '5000', cuit: '20111111112' }, 'ars1');
+    expect(dep.vita?.walletId).toBe('vita_2');
+    expect(dep.vita?.cvu).toBe('0000003100090000000002');
+    expect(dep.vita?.network).toBe('TRC20');
+    expect(dep.status).toBe('PENDING');
+    await expectApiError(
+      api.cash.withdraw({
+        accountId: main.id, currency: 'ARS', amount: '1000', save: false,
+        beneficiary: { rail: 'AR_TRANSFER', destinationType: 'ALIAS', alias: 'juan.perez', cuit: '20111111112', holderName: 'Juan Perez' },
+      }, 'arsw'),
+      'RAIL_UNAVAILABLE',
+    );
+  });
+
   it('withdrawals reserve immediately, validate the beneficiary, and can save it', async () => {
     const { main } = await signup();
     const beneficiary = { rail: 'EU_SEPA' as const, iban: 'NL91ABNA0417164300', holderName: 'Ana Gomez' };

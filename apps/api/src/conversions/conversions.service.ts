@@ -4,6 +4,7 @@ import { fail } from '../common/api-exception';
 import { ActivityService } from '../accounts/activity.service';
 import { LedgerService } from '../ledger/ledger.service';
 import { PrismaService } from '../infra/prisma.service';
+import { VitaService } from '../vita/vita.service';
 
 /** Instant conversion at a locked quote — used by HTTP, MCP and the Telegram bot. */
 @Injectable()
@@ -12,6 +13,7 @@ export class ConversionsService {
     private readonly prisma: PrismaService,
     private readonly ledger: LedgerService,
     private readonly activity: ActivityService,
+    private readonly vita: VitaService,
   ) {}
 
   async execute(userId: string, quoteId: string, idempotencyKey?: string) {
@@ -51,15 +53,23 @@ export class ConversionsService {
 
       const fromFiat = isFiat(q.fromAsset);
       const toFiat = isFiat(q.toAsset);
+      const vitaUsdt = this.vita.enabled && q.fromAsset === 'ARS' && q.toAsset === 'USDT';
       const item = await this.activity.add(tx, {
         accountId: account.id, type: 'CONVERSION', status: 'DONE', direction: 1, asset: q.toAsset, amount: amountOut, refId: conversion.id,
         title: fromFiat ? `Bought ${q.toAsset}` : toFiat ? `Sold ${q.fromAsset}` : `Swapped ${q.fromAsset} → ${q.toAsset}`,
-        sub: fromFiat || toFiat ? `Instant conversion · ${fmtAssetAmount(q.fromAsset, amountIn)} ${q.fromAsset}` : 'Instant swap',
-        detail: { accountName: account.name, rate: `1 ${q.fromAsset} = ${fmtAssetAmount(q.toAsset, q.rate.toFixed())} ${q.toAsset}` },
+        sub: vitaUsdt
+          ? 'Vita Orchestrator · USDT TRC20'
+          : fromFiat || toFiat ? `Instant conversion · ${fmtAssetAmount(q.fromAsset, amountIn)} ${q.fromAsset}` : 'Instant swap',
+        detail: {
+          accountName: account.name,
+          rate: `1 ${q.fromAsset} = ${fmtAssetAmount(q.toAsset, q.rate.toFixed())} ${q.toAsset}`,
+          ...(vitaUsdt ? { provider: 'vita' as const } : {}),
+        },
       });
       return { conversionId: conversion.id, activityId: item.id, accountId: account.id, fromAsset: q.fromAsset, toAsset: q.toAsset, amountIn, amountOut };
     }, { timeout: 15_000 });
 
+    if (out.fromAsset === 'ARS' && out.toAsset === 'USDT') await this.vita.settleReadyWallets();
     this.activity.notify(userId, out.accountId, out.activityId);
     return out;
   }

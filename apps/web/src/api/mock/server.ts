@@ -4,11 +4,12 @@
 import { scryptAsync } from '@noble/hashes/scrypt';
 import { bytesToHex, hexToBytes, randomBytes } from '@noble/hashes/utils';
 import {
-  ALL_ASSETS, CHAINS, CRYPTO_ASSETS, D, Ledger, LedgerError, QUOTE_TTL_MS, RAILS, beneficiaryDetails,
-  beneficiaryShort, computeQuote, fmt, fmtAssetAmount, fmtBal, generateRecoveryCode, generateTotpSecret, getAsset,
+  ALL_ASSETS, CHAINS, CRYPTO_ASSETS, D, Ledger, LedgerError, QUOTE_TTL_MS, RAILS, VITA_COLLECTION_WALLETS, VITA_HOLD_ARS,
+  VITA_MONTHLY_LIMIT_USD, VITA_USDT_NETWORK, beneficiaryDetails, beneficiaryShort, computeQuote, cuitValid, fmt, fmtAssetAmount,
+  fmtBal, generateRecoveryCode, generateTotpSecret, getAsset, pickVitaWallet,
   getCrypto, getFiat, isCrypto, isFiat, ledgerAccount as acc, neg, normalizeRecoveryCode, otpauthUrl, otpSchema,
   passwordSchema, pos, recoveryCodeWellFormed, shortAddr, toWire, totpVerify, userHandleSchema, validateAddress,
-  type AccountSummary, type ActivityItem, type AssetSymbol, type BeneficiaryDetails, type ChainId,
+  type AccountSummary, type ActivityItem, type AssetSymbol, type BeneficiaryDetails, type ChainId, type VitaCollectionWallet,
   type CryptoSymbol, type FiatCode, type ImportFound, type Journal, type JournalType, type LoginResult, type Me,
   type HalleyCard, type Posting, type PublicConfig, type Quote, type StreamEvent, type TwofaMethod,
 } from '@halley/shared';
@@ -89,6 +90,11 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
   const linkCodes = new Map<string, { purpose: 'SIGNUP' | 'LINK_2FA'; userId?: string; expiresAt: number }>();
   const resetTokens = new Map<string, { userId: string; expiresAt: number }>();
   const imports = new Map<string, { userId: string; name: string; found: ImportFound[] }>();
+  // In-browser stand-in for Vita's collection wallets. The API calls pumatex instead.
+  const vitaBook: VitaCollectionWallet[] = [
+    { id: 'vita_1', name: 'Vita 1', cvu: '0000003100090000000001', alias: 'vita.halley.1', monthly_limit_usd: 2500, monthly_volume_usd: 800, available_usd: 1700, ars_balance: 12_000 },
+    { id: 'vita_2', name: 'Vita 2', cvu: '0000003100090000000002', alias: 'vita.halley.2', monthly_limit_usd: 2500, monthly_volume_usd: 120, available_usd: 2380, ars_balance: 48_000 },
+  ];
 
   const persist = () => {
     db.journals = ledger.snapshot().journals;
@@ -335,6 +341,10 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     config: {
       get: async () => ({
         mode: 'mock' as const, features: { cash: true, imports: true, telegram: true, cards: true }, telegramBot: 'halleywalletbot', networks: null,
+        vita: {
+          provider: 'vita' as const, holdArs: VITA_HOLD_ARS, monthlyLimitUsd: VITA_MONTHLY_LIMIT_USD,
+          usdtNetwork: VITA_USDT_NETWORK, collectionWallets: VITA_COLLECTION_WALLETS,
+        },
         cards: {
           provider: 'mock' as const, issueVirtualUsd: '2', loadFeeBps: 200, topupMinUsd: 100,
           bins: [
@@ -345,7 +355,10 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
             { bin: '448585', name: 'Visa Gold', brand: 'visa' as const, type: 'physical' as const, bestFor: 'Physical' },
           ],
         },
-        assets: Object.fromEntries(CRYPTO_ASSETS.map((a) => [a.symbol, { chains: a.chains, minDeposit: '0', minWithdrawal: '0' }])) as PublicConfig['assets'],
+        assets: Object.fromEntries(CRYPTO_ASSETS.map((a) => [a.symbol, {
+          chains: a.symbol === 'USDT' ? ['tron' as const] : a.chains,
+          minDeposit: '0', minWithdrawal: '0',
+        }])) as PublicConfig['assets'],
       }),
     },
 
@@ -733,6 +746,18 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
       instructions: (b) => call(() => {
         const a = ownAccount(b.accountId);
         const rail = RAILS[b.currency];
+        if (b.currency === 'ARS') {
+          const w = pickVitaWallet(vitaBook) ?? fail('RAIL_UNAVAILABLE', 'No hay una billetera Vita con cupo', undefined, 503);
+          return {
+            rail: rail.name, reference: depositReference(a, 'ARS'), timing: rail.depositTiming, minAmount: String(rail.minDeposit),
+            fields: [
+              { label: 'Titular', value: w.name ?? w.id },
+              { label: 'CVU', value: w.cvu ?? '' },
+              { label: 'Alias', value: w.alias ?? '' },
+              { label: 'Proveedor', value: 'Vita Orchestrator' },
+            ],
+          };
+        }
         return {
           rail: rail.name, reference: depositReference(a, b.currency), timing: rail.depositTiming,
           minAmount: String(rail.minDeposit),
@@ -748,18 +773,41 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
         }
         const id = uid();
         const reference = depositReference(a, b.currency);
+        const wallet = b.currency === 'ARS'
+          ? (pickVitaWallet(vitaBook) ?? fail('RAIL_UNAVAILABLE', 'No hay una billetera Vita con cupo', undefined, 503))
+          : null;
+        if (wallet) {
+          if (!cuitValid(b.cuit ?? '')) return fail('INVALID_CUIT', 'Ingresá un CUIT/CUIL válido de 11 dígitos', 'cuit');
+          wallet.monthly_volume_usd = (wallet.monthly_volume_usd ?? 0) + 1;
+        }
         const item = addActivity({
           accountId: a.id, type: 'FIAT_IN', status: 'PENDING', direction: 1, asset: b.currency, amount,
-          title: `Deposit ${b.currency}`, sub: rail.name, detail: { accountName: a.name, method: rail.name, reference },
+          title: wallet ? 'Depósito ARS' : `Deposit ${b.currency}`,
+          sub: wallet ? 'Vita Orchestrator · CVU' : rail.name,
+          detail: {
+            accountName: a.name,
+            method: wallet ? `Vita Orchestrator · ${wallet.name}` : rail.name,
+            reference,
+            ...(wallet ? { provider: 'vita' as const, cvu: wallet.cvu } : {}),
+          },
         });
         db.pending.push({ id, kind: 'FIAT_IN', activityId: item.id, settleAt: now() + FIAT_SETTLE_MS, accountId: a.id, asset: b.currency, amount });
-        return { fiatTransferId: id, reference, status: 'PENDING' as const, etaText: rail.depositTiming, activityId: item.id };
+        return {
+          fiatTransferId: id, reference, status: 'PENDING' as const, etaText: rail.depositTiming, activityId: item.id,
+          ...(wallet ? {
+            vita: {
+              payinId: id, walletId: wallet.id, walletName: wallet.name ?? wallet.id, cvu: wallet.cvu ?? '',
+              alias: wallet.alias ?? '', holdArs: VITA_HOLD_ARS, network: 'TRC20' as const,
+            },
+          } : {}),
+        };
       })),
       beneficiaries: (currency) => call(() => {
         const u = currentUser();
         return db.beneficiaries.filter((x) => x.userId === u.id && x.currency === currency).map(({ userId: _u, ...rest }) => rest);
       }),
       withdraw: (b, key) => call(() => idempotent(key, () => {
+        if (b.currency === 'ARS') return fail('RAIL_UNAVAILABLE', 'Los pesos se convierten a USDT y se retiran por TRC20.', undefined, 503);
         const u = currentUser();
         const a = ownAccount(b.accountId);
         const rail = RAILS[b.currency];

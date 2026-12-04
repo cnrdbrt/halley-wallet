@@ -16,9 +16,9 @@ export interface RailInfo {
 
 export const RAILS: Record<FiatCode, RailInfo> = {
   ARS: {
-    currency: 'ARS', name: 'Transferencia bancaria (CBU/CVU)', minDeposit: 1000,
-    depositTiming: 'Usually credited within minutes, up to 1 business day',
-    withdrawTiming: 'Arrives within minutes, up to 1 business day',
+    currency: 'ARS', name: 'Transferencia bancaria (CVU · Vita)', minDeposit: 1000,
+    depositTiming: 'Se acredita cuando Vita confirma la transferencia. Desde 50.000 ARS la billetera pasa a USDT (TRC20).',
+    withdrawTiming: 'Los pesos no salen por banco: se convierten a USDT y se retiran por TRC20.',
   },
   USD: {
     currency: 'USD', name: 'Bank transfer (ACH / wire)', minDeposit: 10,

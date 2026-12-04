@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CHAINS, D, getCrypto, parseAmountInput, sanitizeAmountInput, toWire, validateAddress } from '@halley/shared';
 import { AmountInput, Button, ErrorText, Header, Loading, Screen, Segmented } from '@halley/ui';
 import { api, errorMessage } from '../api';
-import { useActiveAccount, useMoney, usePortfolio } from '../hooks/queries';
+import { useActiveAccount, useMoney, usePortfolio, useServerConfig } from '../hooks/queries';
 import { ASSET_ICON, CHAIN_ICON } from '../lib/icons';
 import { useDrafts } from '../state/drafts';
 
@@ -16,6 +16,7 @@ export function Send() {
   const patch = useDrafts((s) => s.patch);
   const [err, setErr] = useState<{ field: 'to' | 'amt'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const { data: cfg } = useServerConfig();
 
   if (!active || !p.ready) return <Loading />;
   if (!p.tokens.length) {
@@ -80,6 +81,11 @@ export function Send() {
         <span>Available {bal(tok.amount)}</span>
       </div>
       <ErrorText style={{ marginTop: 8 }}>{err?.text}</ErrorText>
+      {cfg?.vita && tok.sym === 'USDT' && (
+        <div className="fine" style={{ marginTop: 10, lineHeight: 1.4 }}>
+          USDT sale solo por TRC20. Vita liquida la tesorería en esa red, rotando billeteras externas con tope de USD 2.500 por mes.
+        </div>
+      )}
       <Button className="push" onClick={review} disabled={busy}>Review</Button>
     </Screen>
   );

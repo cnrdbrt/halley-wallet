@@ -9,3 +9,6 @@ process.env.DEMO_SEED = 'true';
 process.env.MOCK_WITHDRAWAL_MS = '300';
 process.env.MOCK_FIAT_MS = '300';
 process.env.AUTO_APPROVE_USD = '300';
+// Tests stay on MockRail. A live Vita client would open real payins and can auto-swap a collection wallet.
+process.env.VITA_ENABLED = 'false';
+process.env.VITA_AUTO_SWAP = 'false';

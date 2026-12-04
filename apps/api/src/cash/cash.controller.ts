@@ -19,7 +19,7 @@ export class CashController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @Post('cash/deposits')
-  deposit(@CurrentUser() me: AuthedUser, @Body() body: { accountId: string; currency: string; amount: string }) {
+  deposit(@CurrentUser() me: AuthedUser, @Body() body: { accountId: string; currency: string; amount: string; cuit?: string }) {
     return this.cash.deposit(me.id, body);
   }
 

@@ -22,11 +22,12 @@ import { TelegramService } from './telegram/telegram.service';
 import { TelegramWalletBot } from './telegram/telegram.wallet';
 import { ConversionsService } from './conversions/conversions.service';
 import { CardsService } from './cards/cards.service';
+import { VitaService } from './vita/vita.service';
 
 const services = [
   LockService, SettingsService, LedgerService, PricingService, SignerClient, ChainsService, HdService, ActivityService,
   AccountsService, DemoSeedService, SecretsService, TokensService, TelegramService, TelegramWalletBot, ConversionsService,
-  AuthService, SettlementService, WithdrawalsService, CashService, DepositsService, SolvencyService, CardsService,
+  AuthService, SettlementService, VitaService, WithdrawalsService, CashService, DepositsService, SolvencyService, CardsService,
 ];
 
 /** Everything that is not HTTP: shared by the API (main.ts) and the standalone worker (worker.ts). */

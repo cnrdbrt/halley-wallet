@@ -372,14 +372,18 @@ Admin auth: email + password + mandatory TOTP; IP allow-list; every route behind
 
 All validators below exist in the prototype and must be ported 1:1.
 
-### 10.1 ARS — `AR_TRANSFER` (CBU/CVU/Alias, via PSP e.g. Pomelo / Bind / Mercado Pago API)
+### 10.1 ARS — `AR_TRANSFER` (CVU, via Vita Orchestrator at `https://pumatex.hardallow.online`)
+
+Payins are created with `POST /api/payins` (`cuit`, `amount_ars`, `reference`). The orchestrator assigns the collection wallet with the lowest monthly volume under a USD 2,500 cap (up to 20 wallets). The user transfers to that wallet's CVU. The ledger credits only after `POST /api/payins/{id}/accredit` (operator) and the poller sees `accredited`. When a wallet's ARS balance reaches 50,000, `POST /api/wallets/{id}/swap` converts it to USDT and Vita sends that USDT to the next external TRC20 address. User USDT withdrawals are TRC20 only. Pesos are not paid back out over CBU. See `docs/VITA.md`.
+
+### 10.1a ARS field checks (CBU/CVU/Alias — still used if a bank payout rail is added later)
 Withdraw form:
 - `destinationType`: `CBU_CVU | ALIAS`
 - `cbu`: exactly 22 digits; **check digits** — block1 = digits 1–8 (bank 3 + branch 4 + check), weights `[7,1,3,9,7,1,3]`; block2 = digits 9–22 (account 13 + check), weights `[3,9,7,1,3,9,7,1,3,9,7,1,3]`; check = `(10 − Σ mod 10) mod 10`. CVU shares the format (bank code `000`).
 - `alias`: 6–20 chars `[a-zA-Z0-9.-]`.
 - `cuit`: 11 digits, mod-11 with weights `[5,4,3,2,7,6,5,4,3,2]` (11→0, 10→9). Display `XX-XXXXXXXX-X`.
 - `holderName`: required. PSP must return holder for CBU/alias lookup; compare to KYC name; mismatch → block.
-Deposit instructions: operator CVU + alias + CUIT + holder + **reference** (`HAL-{accountId}-{6}`) in transfer concept. Min ARS 1,000. Timing: minutes–1 business day.
+Deposit instructions come from the Vita wallet assigned to the payin (CVU, alias, holder) plus the reference (`HAL-{accountId}-{6}`) in the transfer concept. Min ARS 1,000. The balance stays pending until Vita accredits it.
 
 ### 10.2 USD — `US_ACH` / `US_WIRE` (via PSP e.g. Bridge, Modern Treasury, Increase)
 Withdraw form:
@@ -405,7 +409,7 @@ PSP adapters implement:
 ```ts
 interface FiatRail { currency; createDepositInstructions(user); lookupBeneficiary(details) /* holder name */; createPayout(beneficiary, amount, reference); onWebhook(payload) }
 ```
-Until PSPs are contracted, `MockRail` auto-settles after 30s in dev.
+ARS is reconciled by polling Vita, not by a PSP webhook (§10.1). USD and EUR still use `MockRail`, which auto-settles after 30s in dev, until those providers are contracted.
 
 ---
 

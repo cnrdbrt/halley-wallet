@@ -1,5 +1,5 @@
 import { Controller, Get, Inject } from '@nestjs/common';
-import { CRYPTO_SYMBOLS, MIN_DEPOSIT, MIN_WITHDRAWAL } from '@halley/shared';
+import { CRYPTO_SYMBOLS, MIN_DEPOSIT, MIN_WITHDRAWAL, VITA_COLLECTION_WALLETS, VITA_HOLD_ARS, VITA_MONTHLY_LIMIT_USD, VITA_USDT_NETWORK } from '@halley/shared';
 import { CCM_BINS, ISSUE_VIRTUAL_USD, LOAD_FEE_BPS, TOPUP_MIN_USD } from './cards/catalog';
 import { ChainsService } from './chains/chains.service';
 import { CONFIG, type Config } from './config';
@@ -17,6 +17,13 @@ export class PublicConfigController {
     return {
       mode: this.config.MODE,
       features: this.config.features,
+      vita: this.config.vitaEnabled ? {
+        provider: 'vita' as const,
+        holdArs: VITA_HOLD_ARS,
+        monthlyLimitUsd: VITA_MONTHLY_LIMIT_USD,
+        usdtNetwork: VITA_USDT_NETWORK,
+        collectionWallets: VITA_COLLECTION_WALLETS,
+      } : undefined,
       cards: this.config.features.cards ? {
         provider: this.config.CRYPTOCARDIUM_API_KEY ? 'cryptocardium' : 'mock',
         issueVirtualUsd: ISSUE_VIRTUAL_USD,

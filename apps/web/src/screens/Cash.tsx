@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  D, RAILS, cbuBankHint, digits, fmt, fmtCuit, fmtIban, getFiat, ibanCountryHint, parseAmountInput, routingBankHint,
+  D, RAILS, cbuBankHint, cuitValid, digits, fmt, fmtCuit, fmtIban, getFiat, ibanCountryHint, parseAmountInput, routingBankHint,
   sanitizeAmountInput, validateBankForm, type BankForm, type BankFormErrors, type FiatCode,
 } from '@halley/shared';
 import { AmountInput, Button, Choice, ErrorText, Header, Loading, Screen, Segmented } from '@halley/ui';
@@ -54,6 +54,10 @@ export function Cash() {
   function getDepositDetails() {
     if (amount.lte(0)) return setAmtErr('Enter an amount');
     if (amount.lt(rail.minDeposit)) return setAmtErr(`Minimum deposit is ${info.sign}${fmt(rail.minDeposit, 0)}`);
+    if (cfg?.vita && cur === 'ARS' && !cuitValid(b.cuit)) {
+      setErrs({ cuit: 'Ingresá un CUIT/CUIL válido de 11 dígitos' });
+      return;
+    }
     patch('cash', { cur });
     navigate('/cash/deposit');
   }
@@ -134,8 +138,26 @@ export function Cash() {
             <Choice checked name={rail.name} sub={rail.depositTiming} />
             <Choice checked={false} name="Debit card" sub="Visa / Mastercard · Apple Pay" onSelect={() => navigate('/cards')} />
           </div>
-          <div className="fine" style={{ marginTop: 10 }}>Transfers must come from a bank account in your own name.</div>
-          <Button className="push" style={{ marginTop: 12 }} onClick={getDepositDetails}>Get deposit details</Button>
+          {cfg.vita && cur === 'ARS' && field('cuit', 'Tu CUIT / CUIL', { placeholder: '11 dígitos', inputMode: 'numeric', maxLength: 13 }, fmtCuit)}
+          <div className="fine" style={{ marginTop: 10 }}>
+            {cfg.vita && cur === 'ARS'
+              ? 'La transferencia tiene que salir de una cuenta a tu nombre. Vita asigna el CVU de la billetera con menor volumen del mes.'
+              : 'Transfers must come from a bank account in your own name.'}
+          </div>
+          {cfg.vita && cfg.mode !== 'mock' && cur !== 'ARS' && (
+            <div className="note" style={{ marginTop: 10, padding: 12, fontSize: 13 }}>En esta red solo están activos los depósitos en pesos por Vita.</div>
+          )}
+          <Button className="push" style={{ marginTop: 12 }} disabled={!!cfg.vita && cfg.mode !== 'mock' && cur !== 'ARS'} onClick={getDepositDetails}>
+            {cfg.vita && cur === 'ARS' ? 'Ver CVU' : 'Get deposit details'}
+          </Button>
+        </>
+      ) : cfg.vita && cur === 'ARS' ? (
+        <>
+          <div className="note" style={{ marginTop: 18, padding: 14, fontSize: 13, lineHeight: 1.45 }}>
+            <b>Los pesos no se retiran por CBU.</b> Convertí el saldo a USDT y envialo por TRC20.
+            Vita liquida cada billetera al llegar a 50.000 ARS y rota el USDT entre billeteras externas, con un tope de USD 2.500 por mes.
+          </div>
+          <Button className="push" onClick={() => { patch('swap', { from: 'ARS', to: 'USDT', amt: draft.amt }); navigate('/swap'); }}>Convertir a USDT</Button>
         </>
       ) : (
         <>

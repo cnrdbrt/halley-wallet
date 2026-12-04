@@ -98,8 +98,9 @@ speed bump, not a safety case. Still open, in rough priority order:
 
 ## Not built yet
 
-- **Bank rails** (waiting on the provider's schema): `FiatRail` adapters, webhook matching, payouts,
-  returns. The cash screens and console page exist and run against MockRail in mock mode only.
+- **ARS rail** is [Vita Orchestrator](docs/VITA.md) (`https://pumatex.hardallow.online`): CVU payin,
+  accreditation, hold until 50,000 ARS, swap to USDT on TRC20, external-wallet rotation with a
+  USD 2,500 monthly cap. USD and EUR still use MockRail and only settle in mock mode.
 - **Telegram bot** (`apps/bot`): the API already has link codes, login challenges and Telegram 2FA;
   in mock mode any 6 digits pass. On real networks Telegram sign-up/login must stay disabled until
   the bot exists. Needed: a bot token from @BotFather, the bot's username, and either a public HTTPS
