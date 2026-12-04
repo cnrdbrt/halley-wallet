@@ -1,6 +1,7 @@
 export * from './addresses';
 export * from './catalog';
 export * from './dto';
+export * from './fees';
 export * from './format';
 export * from './ledger';
 export * from './mock-chain';

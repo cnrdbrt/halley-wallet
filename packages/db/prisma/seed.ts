@@ -28,6 +28,9 @@ const ASSET_CHAINS = [
   { asset: 'BNB', chain: 'bnb', contract: null },
 ];
 
+// SEND stays at 0 bps on purpose: a transfer is not a percentage. The charge is the fixed
+// fee in @halley/shared (`CRYPTO_NETWORK_TRANSFER_FEE`: TRC20 13 USD, BNB 11 USD, SOL 11 USD;
+// `ARS_TRANSFER_FEE` 400 ARS). The 10 USD base is already inside the crypto figures.
 const SPREAD_RULES = [
   { pair: '*', operation: 'CONVERT', tier: 0, bps: 100 },
   { pair: '*', operation: 'CASH', tier: 0, bps: 150 },
