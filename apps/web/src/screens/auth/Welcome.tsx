@@ -12,7 +12,7 @@ export function Welcome() {
         <div className="kicker" style={{ color: 'var(--acc)' }}>
           hardallow.online
         </div>
-        <h1 style={{ font: '700 32px/1.05 var(--font)', letterSpacing: '-.02em', margin: '8px 0 0' }}>Halley</h1>
+        <h1 style={{ font: '700 32px/1.05 var(--font)', letterSpacing: '-.02em', margin: '8px 0 0' }}>Hali</h1>
         <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--mute)', marginTop: 10 }}>
           Tu dinero entre países y redes, desde un solo lugar. USDT, TRX, SOL, BNB y cash — sin seed phrase.
         </div>

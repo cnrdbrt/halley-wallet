@@ -38,7 +38,7 @@ export function Shell() {
 
   return (
     <div className="stage">
-      <div className="stage-caption">Halley · wallet.hardallow.online{network}</div>
+      <div className="stage-caption">Hali · wallet.hardallow.online{network}</div>
       <div className="frame" data-theme={theme} data-accent={accent}>
         <Toast text={toast} />
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingBottom: showNav ? 'var(--nav-h)' : 0 }}>
