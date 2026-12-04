@@ -181,8 +181,6 @@ El promedio de 250.000 supone usuarios que operan, no registros dormidos, y qued
 
 **El alta nueva está cerrada en PumaPay.** La pantalla de registro dice que por ahora no se pueden crear cuentas nuevas desde la app, y manda a iniciar sesión. Si Vita envuelve esa wallet, el alta por Telegram no tiene dónde caer hasta que ese registro vuelva a abrir, o hasta que la wallet de abajo sea otra.
 
-**La sesión de Telegram.** El login abre una ventana de Telegram. En un navegador de una sola pestaña, cuando esa ventana se cierra, se cae el navegador entero y la sesión no queda. Lo vimos al intentar entrar. En el teléfono, con la app de Telegram, el caso es otro. Cualquier prueba automática que no sostenga varias pestañas y un perfil persistente va a fallar igual.
-
 **Los 13 USD contra la actividad vieja.** Las tres comisiones debitadas en la cuenta de referencia (42 a 336 USDT) no son 13 USD. Si esa casa sigue cobrando esa escala, hay dos tarifas distintas y hay que decir cuál ve el usuario de Vita. Esta proyección usa 13 USD en Tron.
 
 **Contabilidad.** El IVA del cobro y la forma de facturar el 1 % quedan con nuestro contador.
