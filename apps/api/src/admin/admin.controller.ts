@@ -20,8 +20,6 @@ import { WithdrawalsService } from '../withdrawals/withdrawals.service';
 import { AdminAuthService, type AdminIdentity } from './admin-auth.service';
 import { AdminGuard, AuditInterceptor, CurrentAdmin, Roles } from './admin.guard';
 import { ApprovalsService } from './approvals.service';
-import { CardsService } from '../cards/cards.service';
-
 const page = (v?: string) => Math.min(Math.max(Number(v) || 50, 1), 200);
 const dec = (d: Prisma.Decimal | null | undefined) => (d ? d.toFixed() : '0');
 
@@ -79,7 +77,6 @@ export class AdminController {
     private readonly accounts: AccountsService,
     private readonly activity: ActivityService,
     private readonly jobs: SettlementService,
-    private readonly cards: CardsService,
   ) {}
 
   // ------------------------------------------------------------------ 1. dashboard
@@ -331,22 +328,4 @@ export class AdminController {
     return { mode: this.config.MODE, assets: ALL_ASSETS.map((a) => a.symbol), fiat: FIAT_CODES, crypto: CRYPTO_SYMBOLS };
   }
 
-  @Get('cards/rail')
-  cardsRail() {
-    return this.cards.railStatus();
-  }
-
-  @Get('cards')
-  async cardsList(@Query('take') take?: string) {
-    const rows = await this.prisma.card.findMany({ orderBy: { createdAt: 'desc' }, take: page(take) });
-    return rows;
-  }
-
-  @Roles('OWNER', 'OPS')
-  @HttpCode(200)
-  @Post('cards/topups')
-  cardsTopup(@Body() body: { amountUsd?: number }, @Req() req: Request) {
-    const n = Number(body.amountUsd);
-    return this.cards.createTopup(n, `admin-topup:${req.ip}:${n}:${Date.now()}`);
-  }
 }

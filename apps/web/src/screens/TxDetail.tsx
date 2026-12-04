@@ -20,9 +20,11 @@ export function TxDetail() {
   const tx = q.data;
   const d = tx.detail;
   const tone = tx.direction > 0 ? 'var(--up)' : 'var(--fg)';
-  const footnote = d.rate
-    ? 'Settled instantly inside Halley — no on-chain transaction.'
-    : d.method ? 'Processed through Halley’s payment partner.' : 'Internal ledger entry.';
+  const footnote = d.provider === 'vita'
+    ? 'Vita Orchestrator acredita el peso y liquida USDT en TRC20.'
+    : d.rate
+      ? 'Settled instantly inside Halley — no on-chain transaction.'
+      : d.method ? 'Processed through Halley’s payment partner.' : 'Internal ledger entry.';
 
   return (
     <Screen>
@@ -56,6 +58,7 @@ export function TxDetail() {
           </div>
         )}
         {d.reference && <Row label="Reference">{d.reference}</Row>}
+        {d.cvu && <Row stack label="CVU">{d.cvu}</Row>}
       </Card>
       {d.txid && d.explorerUrl ? (
         <a className="btn btn--panel push" style={{ marginTop: 14 }} href={d.explorerUrl} target="_blank" rel="noopener noreferrer">

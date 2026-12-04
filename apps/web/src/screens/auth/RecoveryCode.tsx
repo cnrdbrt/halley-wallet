@@ -26,14 +26,14 @@ export function RecoveryCode() {
       <RecoveryCodeBox code={issued.recoveryCode} />
       <label className="check push" style={{ alignItems: 'flex-start', lineHeight: 1.4, fontSize: 13 }}>
         <input type="checkbox" checked={saved} onChange={() => setSaved(!saved)} style={{ margin: '2px 0 0' }} />
-        Lo guardé en un lugar seguro. Halley no lo vuelve a mostrar.
+        Lo guardé en un lugar seguro. Hali no lo vuelve a mostrar.
       </label>
       <Button
         disabled={!saved}
         style={{ marginTop: 14 }}
         onClick={() => {
           navigate('/', { replace: true });
-          flash(issued.restored ? 'Acceso restaurado' : 'Bienvenido a Halley');
+          flash(issued.restored ? 'Acceso restaurado' : 'Bienvenido a Hali');
           setDrafts({ issued: null });
         }}
       >

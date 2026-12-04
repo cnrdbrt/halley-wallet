@@ -27,7 +27,16 @@ export type JournalType =
   | 'FIAT_OUT_SETTLE'
   | 'FIAT_OUT_REFUND'
   | 'IMPORT_SWEEP'
-  | 'ADJUSTMENT';
+  | 'ADJUSTMENT'
+  /** Vita orchestrator: money tokenized into the pool, not yet a user's balance. */
+  | 'ORCH_TOKENIZE'
+  /** Operator credited a pending pool balance to a user. */
+  | 'ORCH_ACCREDIT'
+  /** Internal denomination change. No chain movement. */
+  | 'ORCH_SWAP'
+  | 'ORCH_PAYOUT_RESERVE'
+  | 'ORCH_PAYOUT_SETTLE'
+  | 'ORCH_PAYOUT_RELEASE';
 
 export interface Posting {
   /** Ledger account id, e.g. `USER:{accountId}:{asset}`. The asset is always the last segment. */
@@ -52,6 +61,8 @@ export const ledgerAccount = {
   custodyHot: (chain: string, asset: string) => `CUSTODY_HOT:${chain}:${asset}`,
   custodyCold: (chain: string, asset: string) => `CUSTODY_COLD:${chain}:${asset}`,
   pendingWithdrawal: (asset: string) => `PENDING_WITHDRAWAL:${asset}`,
+  /** Pesos or USDT reserved for one user's payout, still inside the pool. */
+  payoutHold: (userId: string, asset: string) => `PENDING_WITHDRAWAL:${userId}:${asset}`,
   revenueSpread: (asset: string) => `REVENUE_SPREAD:${asset}`,
   expenseGas: (chain: string, asset: string) => `EXPENSE_GAS:${chain}:${asset}`,
   psp: (currency: string) => `PSP:${currency}`,
@@ -169,6 +180,123 @@ export class Ledger {
   snapshot(): LedgerSnapshot {
     return { journals: this.journals };
   }
+
+  entries(): readonly Journal[] {
+    return this.journals;
+  }
+}
+
+/**
+ * Pool conventions for the Vita orchestrator.
+ * `SUSPENSE:{asset}` is the unassigned tokenized pool (positive = waiting for an operator).
+ * `PSP:{asset}` is the fiat side of that pool. `CUSTODY_HOT:web3:{asset}` is the Web3 side.
+ * Both go negative when they fund the pool, and move back toward zero when a payout leaves.
+ * A swap never touches PSP or Web3 custody: it only moves USER, SUSPENSE and REVENUE_SPREAD.
+ */
+export function tokenizePostings(asset: string, amount: string, rail: 'fiat' | 'web3'): Posting[] {
+  const counter = rail === 'web3' ? ledgerAccount.custodyHot('web3', asset) : ledgerAccount.psp(asset);
+  return [
+    { account: ledgerAccount.suspense(asset), amount: pos(amount) },
+    { account: counter, amount: neg(amount) },
+  ];
+}
+
+export function accreditPostings(userId: string, asset: string, amount: string): Posting[] {
+  return [
+    { account: ledgerAccount.suspense(asset), amount: neg(amount) },
+    { account: ledgerAccount.user(userId, asset), amount: pos(amount) },
+  ];
+}
+
+/** Pesos leave the user and return to the pool. USDT leaves the pool: net to the user, spread to the house. */
+export function swapArsToUsdtPostings(userId: string, ars: string, usdtNet: string, spread: string): Posting[] {
+  const gross = D(usdtNet).plus(spread);
+  const postings: Posting[] = [
+    { account: ledgerAccount.user(userId, 'ARS'), amount: neg(ars) },
+    { account: ledgerAccount.suspense('ARS'), amount: pos(ars) },
+    { account: ledgerAccount.suspense('USDT'), amount: neg(gross) },
+    { account: ledgerAccount.user(userId, 'USDT'), amount: pos(usdtNet) },
+  ];
+  if (D(spread).gt(0)) postings.push({ account: ledgerAccount.revenueSpread('USDT'), amount: pos(spread) });
+  return postings;
+}
+
+/** Mirror of {@link swapArsToUsdtPostings}. The spread stays in USDT. */
+export function swapUsdtToArsPostings(userId: string, usdt: string, arsNet: string, spread: string): Posting[] {
+  const toPool = D(usdt).minus(spread);
+  const postings: Posting[] = [
+    { account: ledgerAccount.user(userId, 'USDT'), amount: neg(usdt) },
+    { account: ledgerAccount.suspense('USDT'), amount: pos(toPool) },
+    { account: ledgerAccount.suspense('ARS'), amount: neg(arsNet) },
+    { account: ledgerAccount.user(userId, 'ARS'), amount: pos(arsNet) },
+  ];
+  if (D(spread).gt(0)) postings.push({ account: ledgerAccount.revenueSpread('USDT'), amount: pos(spread) });
+  return postings;
+}
+
+export function payoutReservePostings(userId: string, asset: string, amount: string): Posting[] {
+  return [
+    { account: ledgerAccount.user(userId, asset), amount: neg(amount) },
+    { account: ledgerAccount.payoutHold(userId, asset), amount: pos(amount) },
+  ];
+}
+
+export function payoutSettlePostings(userId: string, asset: string, amount: string, rail: 'fiat' | 'web3'): Posting[] {
+  const counter = rail === 'web3' ? ledgerAccount.custodyHot('web3', asset) : ledgerAccount.psp(asset);
+  return [
+    { account: ledgerAccount.payoutHold(userId, asset), amount: neg(amount) },
+    { account: counter, amount: pos(amount) },
+  ];
+}
+
+export function payoutReleasePostings(userId: string, asset: string, amount: string): Posting[] {
+  return [
+    { account: ledgerAccount.payoutHold(userId, asset), amount: neg(amount) },
+    { account: ledgerAccount.user(userId, asset), amount: pos(amount) },
+  ];
+}
+
+const ORCH_USER_TYPES = new Set<JournalType>([
+  'ORCH_ACCREDIT', 'ORCH_SWAP', 'ORCH_PAYOUT_RESERVE', 'ORCH_PAYOUT_SETTLE', 'ORCH_PAYOUT_RELEASE',
+]);
+
+export interface UserHistoryLine {
+  journalId: string;
+  type: JournalType;
+  asset: string;
+  /** Signed change on the user's own account. */
+  delta: string;
+  at: number;
+  note?: string;
+}
+
+/** Every orchestrator posting that touched this user's balances, in ledger order. */
+export function userHistory(ledger: Ledger, userId: string): UserHistoryLine[] {
+  const lines: UserHistoryLine[] = [];
+  const prefix = `USER:${userId}:`;
+  for (const j of ledger.entries()) {
+    for (const p of j.postings) {
+      if (!p.account.startsWith(prefix)) continue;
+      if (!ORCH_USER_TYPES.has(j.type)) {
+        throw new LedgerError('UNBALANCED', `Saldo de ${userId} tiene un movimiento que el orquestador no puede explicar (${j.type})`);
+      }
+      lines.push({
+        journalId: j.id, type: j.type, asset: accountAsset(p.account), delta: D(p.amount).toFixed(), at: j.createdAt, note: j.note,
+      });
+    }
+  }
+  return lines;
+}
+
+/** Available balance is the explained ledger balance minus what is already on hold for a payout. */
+export function availableBalance(ledger: Ledger, userId: string, asset: string): Decimal {
+  const lines = userHistory(ledger, userId).filter((l) => l.asset === asset);
+  const explained = lines.reduce((sum, l) => sum.plus(l.delta), D(0));
+  const live = ledger.userBalance(userId, asset);
+  if (!explained.eq(live)) {
+    throw new LedgerError('UNBALANCED', `El historial de ${asset} no cierra con el saldo`);
+  }
+  return live;
 }
 
 export const neg = (v: Decimal.Value): Amount => D(v).neg().toFixed();

@@ -34,11 +34,11 @@ const SPREAD_RULES = [
   { pair: '*', operation: 'SEND', tier: 0, bps: 0 },
 ];
 
-// Placeholder receiving accounts from the prototype — replace with PSP-issued details (Appendix C).
+// USD/EUR stay as placeholders. ARS CVUs are issued per payin by Vita Orchestrator.
 const DEPOSIT_INSTRUCTIONS = [
   {
     currency: 'ARS', rail: 'AR_TRANSFER',
-    details: [['Account holder', 'Halley Custodia S.A.'], ['CUIT', '30-71234567-8'], ['CVU', '0000003100012345678901'], ['Alias', 'HALLEY.CUSTODIA']],
+    details: [['Proveedor', 'Vita Orchestrator'], ['Nota', 'El CVU se asigna al crear cada depósito']],
   },
   {
     currency: 'USD', rail: 'US_ACH',

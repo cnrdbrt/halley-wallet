@@ -6,7 +6,7 @@ import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
 import { CONFIG, type Config } from '../config';
 
-export type JobKind = 'WITHDRAWAL' | 'FIAT' | 'DEPOSIT_SCAN' | 'SWEEP' | 'SOLVENCY';
+export type JobKind = 'WITHDRAWAL' | 'FIAT' | 'DEPOSIT_SCAN' | 'SWEEP' | 'SOLVENCY' | 'VITA_SWAP';
 /** Return `{ againInMs }` to be called again later (e.g. still waiting for confirmations). */
 export type JobHandler = (id: string) => Promise<void | { againInMs: number }>;
 

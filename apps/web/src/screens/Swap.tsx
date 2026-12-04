@@ -7,7 +7,7 @@ import {
 import { Button, ErrorText, Header, Loading, Screen, Sheet } from '@halley/ui';
 import { api, errorMessage, newIdempotencyKey } from '../api';
 import { useDebounced } from '../hooks/useDebounced';
-import { assetName, useActiveAccount, useMoney, usePortfolio, useRefreshMoney } from '../hooks/queries';
+import { assetName, useActiveAccount, useMoney, usePortfolio, useRefreshMoney, useServerConfig } from '../hooks/queries';
 import { ASSET_ICON } from '../lib/icons';
 import { useDrafts } from '../state/drafts';
 import { flash } from '../state/ui';
@@ -31,6 +31,7 @@ export function Swap() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const key = useRef(newIdempotencyKey());
+  const { data: cfg } = useServerConfig();
 
   // Same list the picker shows: visible crypto first, then cash.
   const list: { sym: AssetSymbol; amount: string }[] = [
@@ -68,6 +69,7 @@ export function Swap() {
   const rate = live ? D(live.rate) : indicative;
   const out = live ? live.amountOut : null;
   const balText = (x: { sym: AssetSymbol; amount: string }) => (hide ? '••••' : fmtAssetAmount(x.sym, x.amount));
+  const vitaPair = !!cfg?.vita && ((from.sym === 'ARS' && to.sym === 'USDT') || (from.sym === 'USDT' && to.sym === 'ARS'));
   const disabled = !quotable || !enough || !live || busy;
 
   const cta = swapped
@@ -162,11 +164,14 @@ export function Swap() {
             <span style={{ color: 'var(--fg)', fontWeight: 600 }}>{rate ? `1 ${from.sym} = ${fmtAssetAmount(to.sym, rate.toFixed())} ${to.sym}` : '—'}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Settles</span><span style={{ color: 'var(--fg)', fontWeight: 600 }}>Instantly</span>
+            <span>Settles</span>
+            <span style={{ color: 'var(--fg)', fontWeight: 600 }}>{vitaPair && from.sym === 'ARS' ? 'Vita · desde 50.000 ARS' : 'Instantly'}</span>
           </div>
         </div>
         <div className="fine" style={{ marginTop: 10, lineHeight: 1.4 }}>
-          Crypto to cash, cash to crypto, or crypto to crypto. The rate includes everything.
+          {vitaPair
+            ? 'El saldo en Halley cambia al instante. Vita convierte el ARS de la billetera a USDT (TRC20) cuando junta 50.000 ARS y lo envía a la billetera externa con menor volumen del mes.'
+            : 'Crypto to cash, cash to crypto, or crypto to crypto. The rate includes everything.'}
         </div>
         <ErrorText>{err || (quote.isError ? errorMessage(quote.error, 'Couldn’t get a rate — try again') : '')}</ErrorText>
         <Button className="push" disabled={disabled} onClick={execute}>{cta}</Button>

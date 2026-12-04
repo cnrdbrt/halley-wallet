@@ -8,6 +8,7 @@ import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-do
 import { api, errorText, get, getToken, setOnUnauthenticated, setToken, type Admin } from './api';
 import { Approvals } from './pages/Approvals';
 import { Audit } from './pages/Audit';
+import { OrchestratorQueue } from './pages/Orchestrator';
 import { Custody } from './pages/Custody';
 import { Dashboard, type Metrics } from './pages/Dashboard';
 import { Pricing } from './pages/Pricing';
@@ -78,6 +79,7 @@ const NAV: { to: string; label: string; count?: (m: Metrics) => number }[] = [
   { to: '/approvals', label: 'Approvals', count: (m) => m.totals.pendingApprovals },
   { to: '/pricing', label: 'Pricing' },
   { to: '/rails', label: 'Rails' },
+  { to: '/orchestrator', label: 'Orquestador' },
   { to: '/risk', label: 'Risk', count: (m) => m.totals.openFlags },
   { to: '/settings', label: 'Settings' },
   { to: '/audit', label: 'Audit' },
@@ -127,6 +129,7 @@ function Console({ admin, onLogout }: { admin: Admin; onLogout: () => void }) {
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/rails" element={<Rails />} />
+            <Route path="/orchestrator" element={<OrchestratorQueue />} />
             <Route path="/risk" element={<Risk />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/audit" element={<Audit />} />

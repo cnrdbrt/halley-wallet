@@ -92,6 +92,9 @@ services:
       CRYPTOCARDIUM_API_URL: https://api.cryptocardium.com/v1
       CRYPTOCARDIUM_WEBHOOK_URL: https://wallet.hardallow.online/api/cards/webhooks/cryptocardium
       CRYPTOCARDIUM_SIGNING_SECRET: ${CRYPTOCARDIUM_SIGNING_SECRET:-}
+      VITA_BASE_URL: ${VITA_BASE_URL:-https://pumatex.hardallow.online}
+      VITA_ENABLED: ${VITA_ENABLED:-true}
+      VITA_AUTO_SWAP: ${VITA_AUTO_SWAP:-true}
     expose:
       - "3000"
 

@@ -153,10 +153,10 @@ export function Home() {
             </button>
           </div>
 
-          <button type="button" className="promo-banner" onClick={() => navigate('/receive')}>
+          <button type="button" className="promo-banner" onClick={() => navigate('/orchestrator')}>
             <div style={{ flex: 1 }}>
-              <strong>Recibí USDT y cash</strong>
-              <span>Depositá desde cualquier red o banco local</span>
+              <strong>Cobrá, depositá y retirá</strong>
+              <span>Pesos por Vita. USDT por la Web3 propia. La acreditación la hace un operador.</span>
             </div>
             <span aria-hidden style={{ fontSize: 22 }}>›</span>
           </button>

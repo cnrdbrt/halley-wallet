@@ -68,30 +68,6 @@ export const MCP_TOOLS = [
       required: ['amount', 'asset'],
     },
   },
-  { name: 'list_cards', category: 'cards', description: 'List Halley cards on an account (Cryptocardium riel).', inputSchema: { type: 'object', properties: { accountId: { type: 'string' } }, required: ['accountId'] } },
-  {
-    name: 'issue_card', category: 'cards',
-    description: 'Issue a virtual/physical card. Charges USDT (virtual $2 + load + 2% rail). confirm=true required. Default BIN 489517 (Apple/Google Pay).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        accountId: { type: 'string' }, bin: { type: 'string' }, type: { type: 'string' }, loadUsd: { type: 'string' }, confirm: { type: 'boolean' },
-      },
-      required: ['accountId', 'confirm'],
-    },
-  },
-  {
-    name: 'load_card', category: 'cards', description: 'Load USD onto a card from Halley USDT (2% rail fee). confirm=true.',
-    inputSchema: { type: 'object', properties: { cardId: { type: 'string' }, amountUsd: { type: 'string' }, confirm: { type: 'boolean' } }, required: ['cardId', 'amountUsd', 'confirm'] },
-  },
-  {
-    name: 'freeze_card', category: 'cards', description: 'Freeze or unfreeze a card.',
-    inputSchema: { type: 'object', properties: { cardId: { type: 'string' }, frozen: { type: 'boolean' } }, required: ['cardId', 'frozen'] },
-  },
-  {
-    name: 'reveal_pan', category: 'cards', description: 'Reveal PAN+CVV once (not stored). Rate-limited. Sensitive.',
-    inputSchema: { type: 'object', properties: { cardId: { type: 'string' } }, required: ['cardId'] },
-  },
 ] as const;
 
 export type McpToolName = (typeof MCP_TOOLS)[number]['name'];

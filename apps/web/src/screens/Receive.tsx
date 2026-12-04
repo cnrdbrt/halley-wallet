@@ -4,7 +4,7 @@ import { CHAINS } from '@halley/shared';
 import { Button, Header, Loading, Screen, Segmented } from '@halley/ui';
 import { api } from '../api';
 import { QrCode } from '../components/QrCode';
-import { useActiveAccount, usePortfolio } from '../hooks/queries';
+import { useActiveAccount, usePortfolio, useServerConfig } from '../hooks/queries';
 import { copyText } from '../lib/clipboard';
 import { ASSET_ICON, CHAIN_ICON } from '../lib/icons';
 import { useDrafts } from '../state/drafts';
@@ -16,6 +16,7 @@ export function Receive() {
   const p = usePortfolio(active?.id);
   const draft = useDrafts((s) => s.recv);
   const patch = useDrafts((s) => s.patch);
+  const { data: cfg } = useServerConfig();
 
   const tok = p.tokens.find((t) => t.sym === draft.sym) ?? p.tokens[0];
   const netId = tok ? (tok.chains.includes(draft.net) ? draft.net : tok.chains[0]) : undefined;
@@ -60,6 +61,11 @@ export function Receive() {
         {addr.data?.address ?? (addr.isError ? 'Couldn’t load the address' : '…')}
       </div>
       <div className="small" style={{ marginTop: 8, textAlign: 'center' }}>{addr.data?.note}</div>
+      {cfg?.vita && tok.sym === 'USDT' && (
+        <div className="fine" style={{ marginTop: 8, textAlign: 'center', lineHeight: 1.4 }}>
+          USDT se recibe solo por TRC20.
+        </div>
+      )}
       <Button
         className="push" style={{ marginTop: 12 }} disabled={!addr.data}
         onClick={async () => addr.data && (await copyText(addr.data.address)) && flash('Address copied')}

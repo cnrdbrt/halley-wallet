@@ -1,10 +1,11 @@
-// Cash rails (HALLEY-SPEC §5.7, §10). MODE=mock uses MockRail: declared deposits and payouts
-// settle on their own after MOCK_FIAT_MS. Real PSP adapters implement FiatRail in M3.
+// Cash rails (HALLEY-SPEC §5.7, §10).
+// ARS goes through Vita Orchestrator: a CVU payin, accreditation, then USDT on TRC20.
+// USD and EUR still use MockRail and settle on their own after MOCK_FIAT_MS.
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import {
-  D, RAILS, beneficiaryDetails, beneficiaryShort, fmt, getFiat, isFiat, ledgerAccount as acc, neg, pos, toWire,
+  D, RAILS, VITA_HOLD_ARS, beneficiaryDetails, beneficiaryShort, cuitValid, digits, fmt, getFiat, isFiat, ledgerAccount as acc, neg, pos, toWire,
   type Beneficiary, type BeneficiaryDetails, type CashInstructions, type FiatCode, type FiatTransferResult, type RailId,
 } from '@halley/shared';
 import { AccountsService } from '../accounts/accounts.service';
@@ -15,6 +16,7 @@ import { EventsService } from '../infra/events.service';
 import { PrismaService } from '../infra/prisma.service';
 import { SettlementService } from '../jobs/settlement.service';
 import { LedgerService } from '../ledger/ledger.service';
+import { VitaService } from '../vita/vita.service';
 
 @Injectable()
 export class CashService implements OnModuleInit {
@@ -26,6 +28,7 @@ export class CashService implements OnModuleInit {
     private readonly activity: ActivityService,
     private readonly settlement: SettlementService,
     private readonly events: EventsService,
+    private readonly vita: VitaService,
   ) {}
 
   onModuleInit() {
@@ -49,20 +52,38 @@ export class CashService implements OnModuleInit {
     return `HAL-${accountId.slice(0, 4).toUpperCase()}-${String(digest.readUInt32BE(0) % 1_000_000).padStart(6, '0')}`;
   }
 
+  private usesVita(currency: FiatCode) {
+    return this.vita.enabled && currency === 'ARS';
+  }
+
   async instructions(userId: string, q: { accountId: string; currency: string }): Promise<CashInstructions> {
     const account = await this.accounts.owned(userId, q.accountId);
     const currency = this.currency(q.currency);
+    const rail = RAILS[currency];
+    const reference = this.reference(account.id, currency);
+    if (this.usesVita(currency)) {
+      const wallet = await this.vita.previewWallet();
+      return {
+        rail: rail.name, reference, timing: rail.depositTiming, minAmount: String(rail.minDeposit),
+        fields: [
+          { label: 'Titular', value: wallet.name || wallet.id },
+          { label: 'CVU', value: wallet.cvu },
+          { label: 'Alias', value: wallet.alias },
+          { label: 'Proveedor', value: 'Vita Orchestrator' },
+        ],
+      };
+    }
+    if (!this.config.isMock) return fail('RAIL_UNAVAILABLE', `${currency} deposits are unavailable right now`, undefined, 503);
     const row = await this.prisma.depositInstruction.findUnique({ where: { currency } });
     if (!row) return fail('RAIL_UNAVAILABLE', `${currency} deposits are unavailable right now`, undefined, 503);
-    const rail = RAILS[currency];
     return {
-      rail: rail.name, reference: this.reference(account.id, currency), timing: rail.depositTiming, minAmount: String(rail.minDeposit),
+      rail: rail.name, reference, timing: rail.depositTiming, minAmount: String(rail.minDeposit),
       fields: (row.details as [string, string][]).map(([label, value]) => ({ label, value })),
     };
   }
 
-  /** The user says "I've made the transfer": a PENDING FiatTransfer waits for the PSP webhook to match it. */
-  async deposit(userId: string, body: { accountId: string; currency: string; amount: string }): Promise<FiatTransferResult> {
+  /** The user says "I've made the transfer". ARS opens a Vita payin; other currencies wait on MockRail. */
+  async deposit(userId: string, body: { accountId: string; currency: string; amount: string; cuit?: string }): Promise<FiatTransferResult> {
     const account = await this.accounts.owned(userId, body.accountId);
     const currency = this.currency(body.currency);
     const amount = this.amount(body.amount, currency);
@@ -70,6 +91,8 @@ export class CashService implements OnModuleInit {
     if (D(amount).lt(rail.minDeposit)) {
       return fail('BELOW_MINIMUM', `Minimum deposit is ${getFiat(currency).sign}${fmt(rail.minDeposit, 0)}`, 'amount');
     }
+    if (this.usesVita(currency)) return this.depositVita(userId, account, amount, body.cuit);
+    if (!this.config.isMock) return fail('RAIL_UNAVAILABLE', `${currency} deposits are unavailable right now`, undefined, 503);
     const reference = this.reference(account.id, currency);
     const out = await this.prisma.$transaction(async (tx) => {
       const t = await tx.fiatTransfer.create({
@@ -85,6 +108,49 @@ export class CashService implements OnModuleInit {
     await this.settlement.schedule('FIAT', out.id, this.config.MOCK_FIAT_MS);
     this.activity.notify(userId, account.id, out.activityId);
     return { fiatTransferId: out.id, reference, status: 'PENDING', etaText: rail.depositTiming, activityId: out.activityId };
+  }
+
+  /** Opens the payin on Vita and waits for accreditation. Nothing is credited before that. */
+  private async depositVita(
+    userId: string,
+    account: { id: string; name: string },
+    amount: string,
+    cuitRaw: string | undefined,
+  ): Promise<FiatTransferResult> {
+    const cuit = digits(cuitRaw ?? '');
+    if (!cuitValid(cuit)) return fail('INVALID_CUIT', 'Ingresá un CUIT/CUIL válido de 11 dígitos', 'cuit');
+    const rail = RAILS.ARS;
+    const reference = this.reference(account.id, 'ARS');
+    const amountArs = Number(D(amount).toFixed(2));
+    const opened = await this.vita.openPayin({ cuit, amountArs, reference });
+    if (!opened.wallet.cvu) return fail('VITA_UNAVAILABLE', 'Vita no devolvió el CVU de la billetera', undefined, 503);
+    const vita = {
+      payinId: opened.payin.id,
+      walletId: opened.wallet.id || opened.payin.wallet_id,
+      walletName: opened.wallet.name || opened.wallet.id,
+      cvu: opened.wallet.cvu,
+      alias: opened.wallet.alias,
+      holdArs: VITA_HOLD_ARS,
+      network: 'TRC20' as const,
+    };
+    const out = await this.prisma.$transaction(async (tx) => {
+      const t = await tx.fiatTransfer.create({
+        data: {
+          accountId: account.id, currency: 'ARS', direction: 'IN', rail: 'AR_TRANSFER', amount, reference,
+          pspId: vita.payinId, destination: { provider: 'vita', ...vita, cuit } as unknown as Prisma.InputJsonValue, status: 'PENDING',
+        },
+      });
+      const item = await this.activity.add(tx, {
+        accountId: account.id, type: 'FIAT_IN', status: 'PENDING', direction: 1, asset: 'ARS', amount, refId: t.id,
+        title: 'Depósito ARS', sub: 'Vita Orchestrator · CVU',
+        detail: { accountName: account.name, method: `Vita Orchestrator · ${vita.walletName}`, reference, provider: 'vita', cvu: vita.cvu },
+      });
+      await tx.fiatTransfer.update({ where: { id: t.id }, data: { activityId: item.id } });
+      return { id: t.id, activityId: item.id };
+    });
+    await this.settlement.schedule('FIAT', out.id, this.config.VITA_POLL_MS);
+    this.activity.notify(userId, account.id, out.activityId);
+    return { fiatTransferId: out.id, reference, status: 'PENDING', etaText: rail.depositTiming, activityId: out.activityId, vita };
   }
 
   private railId(currency: FiatCode, details?: BeneficiaryDetails): RailId {
@@ -127,6 +193,10 @@ export class CashService implements OnModuleInit {
     const account = await this.accounts.owned(userId, body.accountId);
     const currency = this.currency(body.currency);
     const amount = this.amount(body.amount, currency);
+    if (this.vita.enabled && currency === 'ARS') {
+      return fail('RAIL_UNAVAILABLE', 'Los pesos se convierten a USDT y se retiran por TRC20.', undefined, 503);
+    }
+    if (!this.config.isMock) return fail('RAIL_UNAVAILABLE', `${currency} withdrawals are unavailable right now`, undefined, 503);
     const rail = RAILS[currency];
 
     let details: BeneficiaryDetails;
@@ -177,8 +247,18 @@ export class CashService implements OnModuleInit {
     return { fiatTransferId: out.id, reference, status: 'PENDING', etaText: rail.withdrawTiming, activityId: out.activityId };
   }
 
-  /** PENDING → SETTLED. IN: PSP → USER. OUT: PENDING_WITHDRAWAL → PSP. Safe to retry. */
-  async settle(id: string) {
+  /** PENDING → SETTLED. Vita deposits wait until the payin is accredited. Safe to retry. */
+  async settle(id: string): Promise<void | { againInMs: number }> {
+    const existing = await this.prisma.fiatTransfer.findUnique({ where: { id } });
+    if (!existing || existing.status !== 'PENDING') return;
+    if (existing.direction === 'IN' && existing.pspId && this.usesVita(this.currency(existing.currency))) {
+      const gate = await this.vita.depositGate(existing.pspId);
+      if (gate === 'pending') return { againInMs: this.config.VITA_POLL_MS };
+      if (gate === 'failed') {
+        await this.failFiat(id);
+        return;
+      }
+    }
     const done = await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.fiatTransfer.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'SETTLED' } });
       if (claimed.count !== 1) return null;
@@ -195,6 +275,20 @@ export class CashService implements OnModuleInit {
     });
     if (!done) return;
     this.events.toUser(done.account.userId, { type: 'fiat.status', id, status: 'SETTLED' });
+    this.activity.notify(done.account.userId, done.accountId);
+    if (done.direction === 'IN' && done.currency === 'ARS') await this.vita.settleReadyWallets();
+  }
+
+  private async failFiat(id: string) {
+    const done = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.fiatTransfer.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'FAILED' } });
+      if (claimed.count !== 1) return null;
+      const t = await tx.fiatTransfer.findUniqueOrThrow({ where: { id }, include: { account: true } });
+      if (t.activityId) await this.activity.setStatus(tx, t.activityId, 'FAILED');
+      return t;
+    });
+    if (!done) return;
+    this.events.toUser(done.account.userId, { type: 'fiat.status', id, status: 'FAILED' });
     this.activity.notify(done.account.userId, done.accountId);
   }
 }

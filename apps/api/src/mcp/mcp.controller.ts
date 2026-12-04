@@ -9,7 +9,6 @@ import { PricingService } from '../pricing/pricing.service';
 import { WithdrawalsService } from '../withdrawals/withdrawals.service';
 import { ConversionsService } from '../conversions/conversions.service';
 import { RedisService } from '../infra/redis.service';
-import { CardsService } from '../cards/cards.service';
 import { MCP_TOOLS } from './tools';
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
@@ -26,7 +25,6 @@ export class McpController {
     private readonly withdrawals: WithdrawalsService,
     private readonly conversions: ConversionsService,
     private readonly redis: RedisService,
-    private readonly cards: CardsService,
   ) {}
 
   @Get()
@@ -147,20 +145,6 @@ export class McpController {
       }
       return this.withdrawals.create(userId, body, (req.headers['idempotency-key'] as string) ?? undefined);
     }
-    if (name === 'list_cards') return this.cards.list(userId, args.accountId);
-    if (name === 'issue_card') {
-      if (args.confirm !== 'true' && (args.confirm as unknown) !== true) return { error: 'Set confirm=true to issue a card.' };
-      return this.cards.issue(userId, { accountId: args.accountId, bin: args.bin, type: args.type as 'virtual' | 'physical' | undefined, loadUsd: args.loadUsd }, `mcp-card:${userId}:${Date.now()}`);
-    }
-    if (name === 'load_card') {
-      if (args.confirm !== 'true' && (args.confirm as unknown) !== true) return { error: 'Set confirm=true to load the card.' };
-      return this.cards.load(userId, args.cardId, args.amountUsd, `mcp-load:${userId}:${args.cardId}:${args.amountUsd}`);
-    }
-    if (name === 'freeze_card') {
-      const frozen = args.frozen === 'true' || (args.frozen as unknown) === true;
-      return this.cards.freeze(userId, args.cardId, frozen, `mcp-fz:${userId}:${args.cardId}:${frozen}`);
-    }
-    if (name === 'reveal_pan') return this.cards.pan(userId, args.cardId);
     throw Object.assign(new Error(`Unknown tool ${name}`), { status: 400 });
   }
 }
