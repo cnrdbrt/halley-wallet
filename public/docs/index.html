@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Halley API — reference</title>
+  <link rel="icon" href="/docs/favicon-32.png" type="image/png" />
+  <style>
+    :root { --bg:#0b0c0f; --fg:#f2f3f5; --mute:#8f94a0; --acc:#ff5c1a; --line:#262a33; --panel:#14161b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Manrope, system-ui, sans-serif; }
+    header { display: flex; gap: 18px; align-items: center; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+    header a { color: var(--mute); text-decoration: none; font-weight: 700; font-size: 13px; }
+    header a:hover, header a.active { color: var(--fg); }
+    .brand { font-weight: 800; color: var(--acc); letter-spacing: -.02em; margin-right: auto; }
+    #swagger { background: #fff; min-height: calc(100vh - 52px - 64px); flex: 1; }
+    footer {
+      border-top: 1px solid var(--line); padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 10px 22px;
+      justify-content: space-between; color: var(--mute); font-size: 13px; font-weight: 600;
+    }
+    footer a { color: var(--mute); text-decoration: none; }
+    footer a:hover { color: var(--fg); }
+    footer .links { display: flex; flex-wrap: wrap; gap: 14px; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">Halley API</span>
+    <a class="active" href="/docs/">Reference</a>
+    <a href="/docs/mcp.html">MCP for agents</a>
+    <a href="https://wallet.hardallow.online">Wallet</a>
+    <a href="https://hardallow.online">Landing</a>
+  </header>
+  <div id="swagger"></div>
+  <script>
+    // Old wallet SW used navigateFallback=/index.html and stole /docs/. Drop it once.
+    if ('serviceWorker' in navigator && !sessionStorage.getItem('halley-docs-sw')) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        if (!rs.length) return;
+        return Promise.all(rs.map(function (r) { return r.unregister(); })).then(function () {
+          sessionStorage.setItem('halley-docs-sw', '1');
+          location.reload();
+        });
+      });
+    }
+  </script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+  <script>
+    window.ui = SwaggerUIBundle({ url: './openapi.yaml', dom_id: '#swagger', deepLinking: true, tryItOutEnabled: true });
+  </script>
+  <footer>
+    <div>Halley Wallet · API</div>
+    <div class="links">
+      <a href="https://wallet.hardallow.online">Wallet</a>
+      <a href="/docs/">API</a>
+      <a href="/docs/mcp.html">MCP</a>
+      <a href="https://t.me/halleywalletbot">@halleywalletbot</a>
+      <a href="https://hardallow.online">hardallow.online</a>
+    </div>
+  </footer>
+</body>
+</html>

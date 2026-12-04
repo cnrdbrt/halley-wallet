@@ -1,0 +1,111 @@
+# Production stack for https://wallet.hardallow.online
+#   docker compose -f docker-compose.prod.yml up -d --build
+name: halley-web3
+
+x-build: &build
+  context: .
+  dockerfile: infra/docker/Dockerfile
+  args:
+    PUBLIC_API_URL: https://wallet.hardallow.online/api
+    VITE_BASE: /console/
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: halley
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: halley
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U halley -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  signer:
+    build:
+      <<: *build
+      target: signer
+    restart: unless-stopped
+    environment:
+      MODE: mainnet
+      SIGNER_PORT: "4100"
+      SIGNER_HOST: 0.0.0.0
+      SIGNER_TOKEN: ${SIGNER_TOKEN}
+      SIGNER_MNEMONIC_FILE: /secrets/mnemonic.mainnet.txt
+      SIGNER_DATA_DIR: /secrets/data
+      MAINNET_ACK: "I understand this signer controls real funds"
+      SIGNER_MAX_PER_TX: '{"USDT":"25","TRX":"100","SOL":"0.2","BNB":"0.03"}'
+      SIGNER_MAX_DAILY: '{"USDT":"100","TRX":"400","SOL":"1","BNB":"0.15"}'
+    volumes:
+      - ./secrets:/secrets
+    expose:
+      - "4100"
+
+  api:
+    build:
+      <<: *build
+      target: api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      signer:
+        condition: service_started
+    environment:
+      MODE: mainnet
+      NODE_ENV: production
+      DEMO_SEED: "false"
+      PORT: "3000"
+      DATABASE_URL: postgresql://halley:${POSTGRES_PASSWORD}@postgres:5432/halley_mainnet?schema=public
+      REDIS_URL: redis://redis:6379/3
+      WEB_ORIGIN: https://wallet.hardallow.online
+      ADMIN_ORIGIN: https://wallet.hardallow.online
+      JWT_SECRET: ${JWT_SECRET}
+      DATA_KEY_HEX: ${DATA_KEY_HEX}
+      COOKIE_PATH: /api/auth
+      ADMIN_REQUIRE_TOTP: "true"
+      AUTO_APPROVE_USD: "0"
+      SIGNER_URL: http://signer:4100
+      SIGNER_TOKEN: ${SIGNER_TOKEN}
+      MAINNET_ACK: "I understand this API moves real funds"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_BOT_USERNAME: halleywalletbot
+      TELEGRAM_WEBHOOK_URL: https://wallet.hardallow.online/api/telegram/webhook
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET}
+      TRONGRID_API_KEY: ${TRONGRID_API_KEY:-}
+      CRYPTOCARDIUM_API_KEY: ${CRYPTOCARDIUM_API_KEY:-}
+      CRYPTOCARDIUM_API_URL: https://api.cryptocardium.com/v1
+      CRYPTOCARDIUM_WEBHOOK_URL: https://wallet.hardallow.online/api/cards/webhooks/cryptocardium
+      CRYPTOCARDIUM_SIGNING_SECRET: ${CRYPTOCARDIUM_SIGNING_SECRET:-}
+    expose:
+      - "3000"
+
+  sites:
+    build:
+      <<: *build
+      target: sites
+    restart: unless-stopped
+    depends_on:
+      - api
+    volumes:
+      - ./infra/docker/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:18080:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Halley Wallet API
+  version: '1.0.0'
+  description: |
+    Custodial wallet (USDT · TRX · SOL · BNB). Base URL includes `/api` on production.
+    Auth: `Authorization: Bearer <access>` (15 min) plus `halley_refresh` cookie on `/api/auth`.
+    Agents: `POST /auth/agent/token` then MCP at `/mcp`.
+servers:
+  - url: https://wallet.hardallow.online/api
+    description: production
+paths:
+  /health:
+    get:
+      summary: Liveness + network mode
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean }, mode: { type: string, enum: [mock, testnet, mainnet] } }
+  /config:
+    get:
+      summary: Public feature flags, min deposit, telegram bot
+      responses: { '200': { description: config } }
+  /auth/signup/password:
+    post:
+      summary: Create account with username + password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userHandle, password]
+              properties:
+                userHandle: { type: string }
+                password: { type: string }
+      responses: { '201': { description: access + recoveryCode } }
+  /auth/signup/telegram/start:
+    post:
+      summary: Start Telegram signup (deep link to @halleywalletbot)
+      responses: { '201': { description: linkCode + deepLink } }
+  /auth/signup/telegram/verify:
+    post:
+      summary: Finish Telegram signup with 6-digit bot code
+      responses: { '201': { description: access + recoveryCode } }
+  /auth/login/password:
+    post:
+      summary: Password login
+      responses: { '200': { description: access or twofaRequired } }
+  /auth/login/telegram/send:
+    post:
+      summary: DM a login code via Telegram
+      responses: { '200': { description: challengeId } }
+  /auth/login/telegram/verify:
+    post:
+      summary: Consume Telegram login code
+      responses: { '200': { description: access } }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh cookie → new access
+      responses: { '200': { description: access } }
+  /auth/logout:
+    post:
+      summary: Revoke session
+      responses: { '204': { description: empty } }
+  /auth/agent/token:
+    post:
+      summary: 90-day MCP/agent bearer
+      security: [{ bearer: [] }]
+      responses: { '200': { description: token + expiresAt } }
+  /me:
+    get:
+      summary: Profile
+      security: [{ bearer: [] }]
+      responses: { '200': { description: me } }
+    patch:
+      summary: Theme, currency, hide balances
+      security: [{ bearer: [] }]
+      responses: { '200': { description: me } }
+  /accounts:
+    get:
+      summary: List accounts
+      security: [{ bearer: [] }]
+      responses: { '200': { description: array } }
+    post:
+      summary: Create sub-account
+      security: [{ bearer: [] }]
+      responses: { '201': { description: account } }
+  /accounts/{id}/balances:
+    get:
+      summary: Balances
+      security: [{ bearer: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: rows } }
+  /accounts/{id}/activity:
+    get:
+      summary: Activity feed
+      security: [{ bearer: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: items } }
+  /accounts/{id}/deposit-address:
+    get:
+      summary: Receive address
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: asset, in: query, required: true, schema: { type: string } }
+        - { name: chain, in: query, required: true, schema: { type: string } }
+      responses: { '200': { description: address } }
+  /prices:
+    get:
+      summary: USD prices
+      security: [{ bearer: [] }]
+      responses: { '200': { description: map } }
+  /withdrawals/preview:
+    post:
+      summary: Preview send
+      security: [{ bearer: [] }]
+      responses: { '200': { description: preview } }
+  /withdrawals:
+    post:
+      summary: Create withdrawal (Idempotency-Key required)
+      security: [{ bearer: [] }]
+      responses: { '201': { description: withdrawal } }
+  /cards:
+    get:
+      summary: List cards for accountId
+      security: [{ bearer: [] }]
+      parameters: [{ name: accountId, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: cards } }
+    post:
+      summary: Issue virtual/physical card (Idempotency-Key). Charges USDT.
+      security: [{ bearer: [] }]
+      responses: { '200': { description: card } }
+  /cards/{id}:
+    get:
+      summary: Card status + wallet (Apple/Google Pay)
+      security: [{ bearer: [] }]
+      responses: { '200': { description: card } }
+  /cards/{id}/pan:
+    get:
+      summary: Reveal PAN+CVV (not stored, rate-limited)
+      security: [{ bearer: [] }]
+      responses: { '200': { description: pan } }
+  /cards/{id}/load:
+    post:
+      summary: Load USD onto card from Halley USDT (2% rail). Idempotency-Key.
+      security: [{ bearer: [] }]
+      responses: { '200': { description: load } }
+  /cards/{id}/unload:
+    post:
+      summary: Unload card balance back to Halley USDT
+      security: [{ bearer: [] }]
+      responses: { '200': { description: unload } }
+  /cards/{id}/freeze:
+    post:
+      summary: Freeze authorisations
+      security: [{ bearer: [] }]
+      responses: { '200': { description: card } }
+  /cards/{id}/unfreeze:
+    post:
+      summary: Unfreeze
+      security: [{ bearer: [] }]
+      responses: { '200': { description: card } }
+  /cards/{id}/cancel:
+    post:
+      summary: Cancel card
+      security: [{ bearer: [] }]
+      responses: { '200': { description: card } }
+  /cards/{id}/transactions:
+    get:
+      summary: Card authorisations from the rail
+      security: [{ bearer: [] }]
+      responses: { '200': { description: txs } }
+  /cards/webhooks/cryptocardium:
+    post:
+      summary: HMAC webhook (Cryptocardium-Signature)
+      responses: { '200': { description: ok } }
+  /mcp:
+    get:
+      summary: MCP server info (no auth)
+      responses: { '200': { description: tools list } }
+    post:
+      summary: MCP JSON-RPC (initialize, tools/list, tools/call)
+      responses: { '200': { description: jsonrpc } }
+  /telegram/webhook:
+    post:
+      summary: Telegram bot webhook (secret header)
+      responses: { '200': { description: ok } }
+  /stream/ticket:
+    post:
+      summary: One-shot websocket ticket
+      security: [{ bearer: [] }]
+      responses: { '200': { description: ticket } }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

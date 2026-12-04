@@ -1,0 +1,12 @@
+{
+  "name": "@halley/extension",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@halley/web": "workspace:*"
+  }
+}

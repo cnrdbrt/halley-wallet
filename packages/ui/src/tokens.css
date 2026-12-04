@@ -1,0 +1,98 @@
+/* Halley × VitaWallet skin — light fintech clone of Vita's product UI.
+   Accent blue #005FEE · success teal #00BB8D · charcoal bottom nav #333 */
+
+[data-theme='light'] {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel2: #f2f2f2;
+  --panel3: #e8e8e8;
+  --band: #f2f2f2;
+  --line: #e6e6e6;
+  --line-strong: #bdbdbd;
+  --fg: #111111;
+  --mute: #4f4f4f;
+  --mute2: #8a8a8a;
+  --up: #00b38a;
+  --down: #e02020;
+  --warn: #f5b90b;
+  --scrim: rgba(17, 17, 17, 0.45);
+  --accent-tint: rgba(0, 95, 238, 0.1);
+  --nav-bg: #333333;
+  --nav-fg: #ffffff;
+  --nav-mute: #a0a0a0;
+  --shadow: 0 2px 10px rgba(17, 17, 17, 0.06);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #121212;
+  --panel: #1c1c1c;
+  --panel2: #262626;
+  --panel3: #303030;
+  --band: #1a1a1a;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --fg: #f5f5f5;
+  --mute: #a8a8a8;
+  --mute2: #7a7a7a;
+  --up: #00bb8d;
+  --down: #ff6b6b;
+  --warn: #f5b90b;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --accent-tint: rgba(0, 95, 238, 0.22);
+  --nav-bg: #1a1a1a;
+  --nav-fg: #ffffff;
+  --nav-mute: #888888;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+/* Vita primary = blue. Orange kept as optional Halley accent. */
+[data-accent='blue'] {
+  --acc: #005fee;
+  --acc-hover: #1a6fff;
+  --acc-pressed: #004ecc;
+  --accInk: #ffffff;
+  --accInkSm: #ffffff;
+  --acc-soft: #e8f1ff;
+}
+[data-accent='orange'] {
+  --acc: #ff5c1a;
+  --acc-hover: #ff7433;
+  --acc-pressed: #e64e10;
+  --accInk: #ffffff;
+  --accInkSm: #131210;
+  --acc-soft: #ffe8de;
+}
+[data-accent='green']  { --acc: #00bb8d; --acc-hover: #12c99a; --acc-pressed: #00a07a; --accInk: #ffffff; --accInkSm: #ffffff; --acc-soft: #e0f8f1; }
+[data-accent='violet'] { --acc: #6c5ce7; --acc-hover: #7f71ea; --acc-pressed: #5a4bd4; --accInk: #ffffff; --accInkSm: #ffffff; --acc-soft: #eeecfc; }
+[data-accent='gold']   { --acc: #f5b90b; --acc-hover: #f7c63a; --acc-pressed: #d9a209; --accInk: #111111; --accInkSm: #111111; --acc-soft: #fff6d9; }
+
+:root {
+  --font: 'Lato', 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --telegram: #2aabee;
+  --frame-w: 360px;
+  --frame-h: 640px;
+  --page-bg: #e8e8e8;
+  --ok: #00bb8d;
+
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+  --gutter: 16px;
+  --control-h: 48px;
+  --cta-h: 52px;
+  --nav-h: 64px;
+  --hp-fast: 120ms;
+  --hp-base: 180ms;
+  --hp-slow: 260ms;
+  --hp-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --hp-fast: 0ms; --hp-base: 0ms; --hp-slow: 0ms; }
+}

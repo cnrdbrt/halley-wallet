@@ -1,0 +1,5 @@
+# Cloudflare Pages — SPA fallback (keep API/docs/console for reverse-proxy deploys)
+/api/*    /api/:splat   200
+/docs/*   /docs/:splat  200
+/console/* /console/:splat 200
+/*        /index.html   200
