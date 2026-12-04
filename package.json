@@ -1,0 +1,42 @@
+{
+  "name": "halley",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "corepack pnpm --filter @halley/web dev",
+    "dev:web": "corepack pnpm --filter @halley/web dev",
+    "dev:web:api": "corepack pnpm --filter @halley/web dev:api",
+    "dev:admin": "corepack pnpm --filter @halley/admin dev",
+    "dev:api": "node scripts/run.mjs mock api",
+    "dev:signer": "corepack pnpm --filter @halley/signer dev",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "db:setup": "node scripts/run.mjs mock db",
+    "admin:create": "node scripts/run.mjs mock admin",
+    "signer:init": "corepack pnpm --filter @halley/signer run init",
+    "testnet:db": "node scripts/run.mjs testnet db",
+    "testnet:api": "node scripts/run.mjs testnet api",
+    "testnet:admin:create": "node scripts/run.mjs testnet admin",
+    "testnet:check": "node scripts/run.mjs testnet check",
+    "testnet:check:send": "node scripts/run.mjs testnet check-send",
+    "build": "corepack pnpm --filter @halley/web build && corepack pnpm --filter @halley/admin build && corepack pnpm --filter @halley/api build",
+    "build:extension": "corepack pnpm --filter @halley/extension build",
+    "test": "corepack pnpm -r test",
+    "typecheck": "corepack pnpm -r typecheck",
+    "package": "node scripts/package.mjs",
+    "mainnet:signer": "node scripts/run.mjs mainnet signer",
+    "mainnet:db": "node scripts/run.mjs mainnet db",
+    "mainnet:api": "node scripts/run.mjs mainnet api",
+    "mainnet:admin:create": "node scripts/run.mjs mainnet admin",
+    "testnet:setup": "node scripts/setup-network.mjs testnet",
+    "testnet:signer": "node scripts/run.mjs testnet signer",
+    "mainnet:setup": "node scripts/setup-network.mjs mainnet"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.0"
+  }
+}

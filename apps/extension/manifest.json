@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Halley",
+  "version": "0.8.0",
+  "description": "USDT, TRX, SOL, BNB and cash in one account.",
+  "action": {
+    "default_title": "Halley",
+    "default_popup": "index.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

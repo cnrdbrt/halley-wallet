@@ -1,0 +1,85 @@
+/* Halley Premium 1.0 — mapped onto the app's --bg/--panel/--fg contract.
+   Source of truth: brand/halley-premium/src/brand/tokens.ts */
+
+[data-theme='dark'] {
+  --bg: #141312;
+  --panel: #1e1d1c;
+  --panel2: #282726;
+  --panel3: #343331;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --fg: #f5f4f2;
+  --mute: #a8a6a3;
+  --mute2: #8a8784;
+  --up: #3ddc84;
+  --down: #ff6b6b;
+  --warn: #f5b90b;
+  --scrim: rgba(8, 8, 7, 0.72);
+  --accent-tint: rgba(255, 92, 26, 0.14);
+  color-scheme: dark;
+}
+
+/* Light remains available for Settings, but Premium ships dark-first. */
+[data-theme='light'] {
+  --bg: #f5f4f2;
+  --panel: #ffffff;
+  --panel2: #eeece8;
+  --panel3: #e4e1db;
+  --line: rgba(19, 18, 16, 0.1);
+  --line-strong: rgba(19, 18, 16, 0.16);
+  --fg: #131210;
+  --mute: #6a6763;
+  --mute2: #8a8784;
+  --up: #13944f;
+  --down: #d8302f;
+  --warn: #b26a00;
+  --scrim: rgba(8, 8, 7, 0.45);
+  --accent-tint: rgba(255, 92, 26, 0.12);
+  color-scheme: light;
+}
+
+/* Premium: single accent — Halley orange. Other accents stay for user preference. */
+[data-accent='orange'] {
+  --acc: #ff5c1a;
+  --acc-hover: #ff7433;
+  --acc-pressed: #e64e10;
+  --accInk: #ffffff;
+  --accInkSm: #131210;
+}
+[data-accent='blue']   { --acc: #3b7cff; --acc-hover: #5a91ff; --acc-pressed: #2f66d6; --accInk: #ffffff; --accInkSm: #ffffff; }
+[data-accent='green']  { --acc: #22c55e; --acc-hover: #3dd473; --acc-pressed: #1aa84e; --accInk: #131210; --accInkSm: #131210; }
+[data-accent='violet'] { --acc: #8b5cf6; --acc-hover: #9f75f8; --acc-pressed: #7347d4; --accInk: #ffffff; --accInkSm: #ffffff; }
+[data-accent='gold']   { --acc: #f5b90b; --acc-hover: #f7c63a; --acc-pressed: #d9a209; --accInk: #131210; --accInkSm: #131210; }
+
+:root {
+  --font: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --telegram: #2aabee;
+  --frame-w: 360px;
+  --frame-h: 600px;
+  --page-bg: #141312;
+
+  /* Premium shape + motion aliases */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+  --gutter: 16px;
+  --control-h: 48px;
+  --cta-h: 56px;
+  --nav-h: 68px;
+  --hp-fast: 120ms;
+  --hp-base: 180ms;
+  --hp-slow: 260ms;
+  --hp-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hp-fast: 0ms;
+    --hp-base: 0ms;
+    --hp-slow: 0ms;
+  }
+}

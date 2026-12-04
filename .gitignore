@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Env & secrets — never commit real keys
+.env
+.env.*
+!.env.example
+!.env.http
+!.env.development
+!.env.prod.example
+apps/signer/.secrets/
+secrets/
+apps/api/.env.testnet
+apps/api/.env.mainnet
+apps/signer/.env
+apps/signer/.env.mainnet
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Editors / local
+.idea/
+.vscode/
+*.swp
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Cloudflare / wrangler
+.wrangler/
+.dev.vars

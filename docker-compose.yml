@@ -1,0 +1,52 @@
+# The whole Halley demo in one command — the only prerequisite is Docker Desktop:
+#
+#     docker compose up --build
+#
+#   Wallet   http://localhost:8080      API  http://localhost:3000/health
+#   Console  http://localhost:8081      (create an operator first — see QUICKSTART.md)
+#
+# MODE=mock: chains and bank rails are simulated, new users get demo balances, nothing here can
+# touch real funds. The secrets below are throw-away demo values; never reuse them anywhere real.
+name: halley-demo
+
+x-build: &build
+  context: .
+  dockerfile: infra/docker/Dockerfile
+  args:
+    PUBLIC_API_URL: http://localhost:${API_PORT:-3000}
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment: { POSTGRES_USER: halley, POSTGRES_PASSWORD: halley_demo, POSTGRES_DB: halley }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U halley -d halley"], interval: 3s, timeout: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 20 }
+
+  api:
+    build: { <<: *build, target: api }
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    environment:
+      MODE: mock
+      DEMO_SEED: "true"
+      PORT: "3000"
+      DATABASE_URL: postgresql://halley:halley_demo@postgres:5432/halley?schema=public
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-8080}
+      ADMIN_ORIGIN: http://localhost:${ADMIN_PORT:-8081}
+      JWT_SECRET: demo-only-jwt-secret-not-for-real-use-0123456789
+      DATA_KEY_HEX: 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff
+    ports: ["127.0.0.1:${API_PORT:-3000}:3000"]
+
+  sites:
+    build: { <<: *build, target: sites }
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+      - "127.0.0.1:${ADMIN_PORT:-8081}:8081"
+
+volumes:
+  pgdata:

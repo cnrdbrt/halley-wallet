@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#d6d6d2;font-family:'Manrope',system-ui,sans-serif;color:#0e0f12;font-feature-settings:'tnum' 1}
+a{color:inherit}a:hover{color:inherit}
+[data-theme="dark"]{--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e25;--line:#262a33;--fg:#f2f3f5;--mute:#8f94a0;--up:#3ddc84;--down:#ff4d4f;--warn:#ffb020}
+[data-theme="light"]{--bg:#f4f4f1;--panel:#ffffff;--panel2:#eeeee9;--line:#e1e2dd;--fg:#0e0f12;--mute:#61666f;--up:#13944f;--down:#d8302f;--warn:#b26a00}
+input,textarea,button{font-family:inherit;font-feature-settings:'tnum' 1}input:focus,textarea:focus{outline:none}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+[data-theme] *::-webkit-scrollbar{width:0;height:0}[data-theme] *{scrollbar-width:none}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 16px;box-sizing:border-box">
+<div style="font:600 11px/1 'Manrope',sans-serif;color:#5a5c60;letter-spacing:.08em;text-transform:uppercase">Halley · custodial wallet · 360×600</div>
+<div data-theme="{{ theme }}" style="--acc:{{ accColor }};--accInk:{{ accInk }};width:360px;height:600px;background:var(--bg);color:var(--fg);border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);overflow:hidden;display:flex;flex-direction:column;position:relative;font-size:14px">
+
+<!-- ONBOARD -->
+<sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:28px 24px 24px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="width:44px;height:44px;border-radius:12px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 22px/1 'Manrope',sans-serif">H</div>
+  <div style="margin-top:auto">
+    <div style="font:800 32px/1.05 'Manrope',sans-serif;letter-spacing:-.02em">Halley</div>
+    <div style="font-size:14px;line-height:1.5;color:var(--mute);margin-top:10px">USDT, TRX, SOL, BNB and cash in one account. No email, no seed phrase — just a password or your Telegram, plus a recovery code.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:28px">
+    <button onClick="{{ nav }}" data-to="signup" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer">Create account</button>
+    <button onClick="{{ nav }}" data-to="unlock" style="height:48px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:700 14px 'Manrope',sans-serif;cursor:pointer">Log in</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- SIGNUP: choose method -->
+<sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="onboard" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">Create account · 1 of 2</span></div>
+  <div style="font:800 24px/1.1 'Manrope',sans-serif;margin-top:18px;letter-spacing:-.01em">How do you want to sign in?</div>
+  <div style="color:var(--mute);margin-top:6px;line-height:1.5">No email needed. Pick one — you can add the other later.</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">
+    <button onClick="{{ nav }}" data-to="setpw" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);cursor:pointer;text-align:left"><span style="width:38px;height:38px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px">•••</span><span style="flex:1"><div style="font-weight:700">Password</div><div style="font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4">Choose a password. Works on any device.</div></span><span style="color:var(--mute)">›</span></button>
+    <button onClick="{{ startTgSignup }}" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);cursor:pointer;text-align:left"><span style="width:38px;height:38px;border-radius:10px;background:#2aabee;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px">➤</span><span style="flex:1"><div style="font-weight:700">Telegram</div><div style="font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4">No password. Log in with a code from the Halley bot.</div></span><span style="color:var(--mute)">›</span></button>
+  </div>
+  <div style="margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.5;color:var(--mute)"><span style="color:var(--fg);font-weight:700">Either way you get a recovery code.</span> It's the only way back in if you lose your password or Telegram.</div>
+</div>
+</sc-if>
+
+<!-- SET PASSWORD -->
+<sc-if value="{{ isSetpw }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="{{ setpwBack }}" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">{{ setpwKicker }}</span></div>
+  <div style="margin-top:auto">
+    <div style="font:800 26px/1.1 'Manrope',sans-serif;letter-spacing:-.01em">{{ setpwTitle }}</div>
+    <div style="color:var(--mute);margin-top:6px;line-height:1.5">At least 8 characters. Halley can't reset it for you — your recovery code can.</div>
+  </div>
+  <input type="password" value="{{ pw }}" onChange="{{ onPw }}" placeholder="Password" style="margin-top:24px;height:48px;background:var(--panel);border:1px solid {{ pwBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font-size:16px;box-sizing:border-box;letter-spacing:.1em" />
+  <input type="password" value="{{ pw2 }}" onChange="{{ onPw2 }}" onKeyDown="{{ pwKey }}" placeholder="Repeat password" style="margin-top:8px;height:48px;background:var(--panel);border:1px solid {{ pwBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font-size:16px;box-sizing:border-box;letter-spacing:.1em" />
+  <div style="height:16px;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ pwErr }}</div>
+  <button onClick="{{ createWithPassword }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:8px">Continue</button>
+</div>
+</sc-if>
+
+<!-- TELEGRAM LINK (signup) -->
+<sc-if value="{{ isTgLink }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease;overflow:auto">
+  <div style="height:28px;display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="signup" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">Create account · Telegram</span></div>
+  <div style="font:800 24px/1.1 'Manrope',sans-serif;margin-top:18px;letter-spacing:-.01em;flex:none">Link your Telegram</div>
+  <div style="font-weight:700;margin-top:18px;flex:none">1. Open the bot and send it this code</div>
+  <a href="#" style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:10px;border-radius:10px;background:#2aabee;color:#fff;text-decoration:none;font:700 13px 'Manrope',sans-serif;flex:none">Open @HalleyAuthBot ↗</a>
+  <button onClick="{{ copyLinkCode }}" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:800 20px 'Manrope',sans-serif;letter-spacing:.2em;flex:none">{{ linkCode }}</button>
+  <div style="font-weight:700;margin-top:16px;flex:none">2. Enter the code the bot replies with</div>
+  <input value="{{ otp }}" onChange="{{ onOtp }}" onKeyDown="{{ tgSignupKey }}" placeholder="000 000" inputMode="numeric" maxLength="6" style="margin-top:8px;height:52px;flex:none;background:var(--panel);border:1px solid {{ otpBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font:800 22px 'Manrope',sans-serif;box-sizing:border-box;letter-spacing:.3em;text-align:center" />
+  <div style="min-height:16px;flex:none;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ otpErr }}</div>
+  <button onClick="{{ finishTgSignup }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">Continue</button>
+</div>
+</sc-if>
+
+<!-- RECOVERY CODE -->
+<sc-if value="{{ isRecovery }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><sc-if value="{{ recoveryFromSettings }}" hint-placeholder-val="{{ false }}"><button onClick="{{ nav }}" data-to="settings" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button></sc-if><span style="font-size:12px;font-weight:600;color:var(--mute)">{{ recoveryKicker }}</span></div>
+  <div style="font:800 24px/1.1 'Manrope',sans-serif;margin-top:18px;letter-spacing:-.01em">Your recovery code</div>
+  <div style="color:var(--mute);margin-top:6px;line-height:1.5">Write it down and keep it offline. If you lose your {{ authMethodLabel }}, this code is the only way back into your account.</div>
+  <button onClick="{{ copyRecovery }}" style="margin-top:22px;padding:18px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);cursor:pointer;font:800 20px/1.4 'Manrope',sans-serif;letter-spacing:.12em;word-break:break-all">{{ recoveryCode }}</button>
+  <div style="text-align:center;font-size:11px;color:var(--mute);margin-top:6px">tap to copy</div>
+  <sc-if value="{{ recoveryFromSettings }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ regenRecovery }}" style="height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:700 13px 'Manrope',sans-serif;cursor:pointer;margin-top:auto">Generate a new code</button>
+    <div style="font-size:11px;color:var(--mute);margin-top:8px;line-height:1.4;text-align:center">The old code stops working immediately.</div>
+  </sc-if>
+  <sc-if value="{{ recoveryNotFromSettings }}" hint-placeholder-val="{{ true }}">
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:auto;color:var(--mute);line-height:1.4;cursor:pointer;font-size:13px"><input type="checkbox" checked="{{ recSaved }}" onChange="{{ toggleRecSaved }}" style="accent-color:var(--acc);margin:2px 0 0" />I saved it somewhere safe. Halley can't show it again without it.</label>
+    <button onClick="{{ finishSignup }}" disabled="{{ recNotSaved }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:14px;opacity:{{ recBtnOpacity }}">Open my wallet</button>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- LOG IN -->
+<sc-if value="{{ isUnlock }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="onboard" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">Log in</span></div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;align-items:flex-start">
+    <div style="width:40px;height:40px;border-radius:11px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 20px/1 'Manrope',sans-serif">H</div>
+    <div style="font:800 26px/1.1 'Manrope',sans-serif;margin-top:18px;letter-spacing:-.01em">Welcome back</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <button onClick="{{ setLoginMode }}" data-mode="password" style="height:34px;border:0;border-radius:7px;background:{{ lmPwBg }};color:{{ lmPwFg }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Password</button>
+    <button onClick="{{ setLoginMode }}" data-mode="telegram" style="height:34px;border:0;border-radius:7px;background:{{ lmTgBg }};color:{{ lmTgFg }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Telegram</button>
+  </div>
+  <sc-if value="{{ loginIsPassword }}" hint-placeholder-val="{{ true }}">
+    <input type="password" value="{{ pw }}" onChange="{{ onPw }}" onKeyDown="{{ pwKey }}" placeholder="Password" style="margin-top:12px;height:48px;background:var(--panel);border:1px solid {{ pwBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font-size:16px;box-sizing:border-box;letter-spacing:.1em" />
+    <div style="height:16px;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ pwErr }}</div>
+    <button onClick="{{ unlock }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:8px">Log in</button>
+  </sc-if>
+  <sc-if value="{{ loginIsTelegram }}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.5;color:var(--mute)">We'll message a 6-digit login code to the Telegram account linked to this wallet.</div>
+    <div style="height:16px;margin-top:6px"></div>
+    <button onClick="{{ sendTgLogin }}" style="height:48px;border:0;border-radius:10px;background:#2aabee;color:#fff;font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px"><span>➤</span>Send me a login code</button>
+  </sc-if>
+  <button onClick="{{ nav }}" data-to="recover" style="border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;text-decoration:underline">Lost access? Use your recovery code</button>
+</div>
+</sc-if>
+
+<!-- RECOVER -->
+<sc-if value="{{ isRecover }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="unlock" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">Recover access</span></div>
+  <div style="margin-top:auto">
+    <div style="font:800 26px/1.1 'Manrope',sans-serif;letter-spacing:-.01em">Enter your recovery code</div>
+    <div style="color:var(--mute);margin-top:6px;line-height:1.5">The 16-character code you saved when you created the account. You'll set a new password and get a fresh code.</div>
+  </div>
+  <input value="{{ recoverInput }}" onChange="{{ onRecoverInput }}" onKeyDown="{{ recoverKey }}" placeholder="XXXX-XXXX-XXXX-XXXX" style="margin-top:24px;height:52px;background:var(--panel);border:1px solid {{ recoverBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font:800 18px 'Manrope',sans-serif;box-sizing:border-box;letter-spacing:.12em;text-align:center;text-transform:uppercase" />
+  <div style="height:16px;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ recoverErr }}</div>
+  <button onClick="{{ doRecover }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:8px">Continue</button>
+  <div style="font-size:11px;color:var(--mute);margin-top:12px;text-align:center">Demo: any 16 letters or digits work.</div>
+</div>
+</sc-if>
+
+<!-- OTP -->
+<sc-if value="{{ isOtp }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:16px 20px 20px;box-sizing:border-box;animation:rise .25s ease">
+  <div style="height:28px;display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="unlock" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font-size:12px;font-weight:600;color:var(--mute)">{{ otpKicker }}</span></div>
+  <div style="margin-top:auto">
+    <div style="font:800 26px/1.1 'Manrope',sans-serif;letter-spacing:-.01em">Enter your code</div>
+    <div style="color:var(--mute);margin-top:6px;line-height:1.5">{{ otpPrompt }}</div>
+  </div>
+  <input value="{{ otp }}" onChange="{{ onOtp }}" onKeyDown="{{ otpKey }}" placeholder="000 000" inputMode="numeric" maxLength="6" style="margin-top:24px;height:56px;background:var(--panel);border:1px solid {{ otpBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font:800 24px 'Manrope',sans-serif;box-sizing:border-box;letter-spacing:.3em;text-align:center" />
+  <div style="height:16px;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ otpErr }}</div>
+  <button onClick="{{ verifyOtp }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:8px">Verify</button>
+  <sc-if value="{{ otpIsTelegram }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resendOtp }}" style="border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;text-decoration:underline">Resend code to Telegram</button></sc-if>
+</div>
+</sc-if>
+
+<!-- APP -->
+<sc-if value="{{ inApp }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;padding:7px 12px;border-radius:8px;z-index:9;animation:rise .15s ease;white-space:nowrap">{{ toastText }}</div></sc-if>
+
+<!-- HOME -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;overflow:auto;display:flex;flex-direction:column;animation:rise .2s ease">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0">
+    <button onClick="{{ openAccounts }}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif;max-width:220px"><span style="width:26px;height:26px;border-radius:7px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 12px 'Manrope',sans-serif;flex:none">{{ acct.initials }}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ acct.name }}</span><span style="color:var(--mute);font-size:10px">▼</span></button>
+    <div style="display:flex;gap:6px">
+      <button onClick="{{ toggleHide }}" title="Show or hide balances" style="width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;display:grid;place-items:center;font-size:14px">{{ eyeGlyph }}</button>
+      <button onClick="{{ nav }}" data-to="settings" style="width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;display:grid;place-items:center;font-size:15px">≡</button>
+    </div>
+  </div>
+  <div style="padding:22px 16px 18px">
+    <div style="font-size:12px;font-weight:600;color:var(--mute)">Total balance · {{ curCode }}</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font:800 34px/1 'Manrope',sans-serif;letter-spacing:-.03em">{{ totalFiat }}</span><span style="font-size:13px;font-weight:700;color:{{ totalChgColor }}">{{ totalChg }}</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:18px">
+      <button onClick="{{ nav }}" data-to="send" style="height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);cursor:pointer;font:700 13px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><span>↑</span>Send</button>
+      <button onClick="{{ nav }}" data-to="receive" style="height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><span>↓</span>Receive</button>
+      <button onClick="{{ nav }}" data-to="swap" style="height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><span>⇄</span>Swap</button>
+      <button onClick="{{ nav }}" data-to="cash" style="height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><span>$</span>Cash</button>
+    </div>
+  </div>
+  <div style="display:flex;border-bottom:1px solid var(--line);padding:0 16px;gap:20px">
+    <button onClick="{{ setTab }}" data-tab="tokens" style="height:36px;padding:0;border:0;border-bottom:2px solid {{ tabTokensLine }};background:none;color:{{ tabTokensColor }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Assets</button>
+    <button onClick="{{ setTab }}" data-tab="activity" style="height:36px;padding:0;border:0;border-bottom:2px solid {{ tabActLine }};background:none;color:{{ tabActColor }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Activity</button>
+  </div>
+  <sc-if value="{{ tabTokens }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px 2px">
+      <button onClick="{{ cycleSort }}" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 11px 'Manrope',sans-serif">{{ sortLabel }}</button>
+      <button onClick="{{ nav }}" data-to="manage" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 11px 'Manrope',sans-serif">Manage{{ hiddenCountLabel }}</button>
+    </div>
+    <sc-for list="{{ tokens }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ openAsset }}" data-sym="{{ t.sym }}" style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;text-align:left;font:inherit">
+        <img src="{{ t.logo }}" alt="{{ t.sym }}" style="width:36px;height:36px;border-radius:50%;display:block" />
+        <div style="min-width:0"><div style="font-weight:700">{{ t.name }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ t.priceStr }} · <span style="color:{{ t.chgColor }}">{{ t.chg }}</span></div></div>
+        <div style="text-align:right"><div style="font-weight:700">{{ t.fiat }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ t.bal }} {{ t.sym }}</div></div>
+      </button>
+    </sc-for>
+    <sc-if value="{{ hasFiats }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;font-weight:600;color:var(--mute);padding:14px 16px 6px">Cash</div></sc-if>
+    <sc-for list="{{ fiats }}" as="f" hint-placeholder-count="3">
+      <button onClick="{{ openCash }}" data-cur="{{ f.code }}" style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;text-align:left;font:inherit">
+        <img src="{{ f.flag }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;flex:none" />
+        <div><div style="font-weight:700">{{ f.name }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ f.code }}</div></div>
+        <div style="text-align:right"><div style="font-weight:700">{{ f.balStr }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ f.convStr }}</div></div>
+      </button>
+    </sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{ tabActivity }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column">
+    <sc-for list="{{ activity }}" as="a" hint-placeholder-count="5">
+      <button onClick="{{ openTx }}" data-i="{{ $index }}" style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;text-align:left;font:inherit">
+        <div style="width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:15px;color:{{ a.iconColor }}">{{ a.icon }}</div>
+        <div style="min-width:0"><div style="font-weight:700">{{ a.title }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.when }} · {{ a.sub }}</div></div>
+        <div style="text-align:right"><div style="font-weight:700;color:{{ a.amtColor }}">{{ a.amt }}</div><div style="font-size:11px;font-weight:700;color:{{ a.statusColor }};margin-top:2px">{{ a.status }}</div></div>
+      </button>
+    </sc-for>
+  </div>
+  </sc-if>
+</div>
+<!-- ACCOUNTS SHEET -->
+<sc-if value="{{ accountsOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAccounts }}" style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:6"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;max-height:78%;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;z-index:7;display:flex;flex-direction:column;animation:sheet .22s ease">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px"><span style="font:800 16px 'Manrope',sans-serif">Accounts</span><button onClick="{{ closeAccounts }}" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px">✕</button></div>
+  <div style="overflow:auto;display:flex;flex-direction:column;padding:0 10px">
+    <sc-for list="{{ accounts }}" as="a" hint-placeholder-count="2">
+      <div style="display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 8px;border-radius:10px;background:{{ a.bg }}">
+        <button onClick="{{ switchAccount }}" data-id="{{ a.id }}" style="width:36px;height:36px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 13px 'Manrope',sans-serif;cursor:pointer">{{ a.initials }}</button>
+        <sc-if value="{{ a.renaming }}" hint-placeholder-val="{{ false }}">
+          <input value="{{ renameText }}" onChange="{{ onRename }}" onKeyDown="{{ renameKey }}" onBlur="{{ saveRename }}" autoFocus="{{ true }}" style="height:32px;background:var(--panel);border:1px solid var(--acc);border-radius:8px;color:var(--fg);padding:0 10px;font:700 13px 'Manrope',sans-serif;min-width:0" />
+        </sc-if>
+        <sc-if value="{{ a.notRenaming }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ switchAccount }}" data-id="{{ a.id }}" style="min-width:0;border:0;background:none;color:var(--fg);cursor:pointer;text-align:left;padding:0;font:inherit"><div style="font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}<sc-if value="{{ a.active }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--up);flex:none"></span></sc-if></div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ a.kind }} · {{ a.total }}</div></button>
+        </sc-if>
+        <button onClick="{{ startRename }}" data-id="{{ a.id }}" title="Rename" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mute);cursor:pointer;font-size:13px">✎</button>
+      </div>
+    </sc-for>
+  </div>
+  <div style="padding:10px 16px 16px;display:flex;flex-direction:column;gap:6px"><button onClick="{{ nav }}" data-to="addAccount" style="width:100%;height:44px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--fg);font:700 13px 'Manrope',sans-serif;cursor:pointer">+ New account or import funds</button></div>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- TX DETAIL -->
+<sc-if value="{{ isTx }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ backToActivity }}" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">{{ tx.title }}</span></div>
+  <div style="text-align:center;margin-top:22px;flex:none">
+    <div style="width:52px;height:52px;margin:0 auto;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:22px;color:{{ tx.iconColor }}">{{ tx.icon }}</div>
+    <div style="font:800 30px/1 'Manrope',sans-serif;letter-spacing:-.03em;margin-top:14px;color:{{ tx.amtColor }}">{{ tx.amt }}</div>
+    <div style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:700;color:{{ tx.statusColor }}"><span style="width:6px;height:6px;border-radius:50%;background:{{ tx.statusColor }}"></span>{{ tx.status }}</div>
+  </div>
+  <div style="margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">Date</span><span style="font-weight:700;text-align:right">{{ tx.whenFull }}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">Account</span><span style="font-weight:700">{{ acct.name }}</span></div>
+    <sc-if value="{{ tx.hasNet }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">Network</span><span style="font-weight:700">{{ tx.netLabel }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasTo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">{{ tx.toLabel }}</span><span style="font-size:12px;font-weight:600;word-break:break-all">{{ tx.to }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasFrom }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">{{ tx.fromLabel }}</span><span style="font-size:12px;font-weight:600;word-break:break-all">{{ tx.from }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasMethod }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">Method</span><span style="font-weight:700">{{ tx.method }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasRate }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute)">Rate</span><span style="font-weight:700">{{ tx.rate }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasTxid }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;flex:none"><span style="color:var(--mute)">Transaction ID</span><span style="font-size:11px;font-weight:600;word-break:break-all;color:var(--mute)">{{ tx.txid }}</span></div></sc-if>
+    <sc-if value="{{ tx.hasRef }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;flex:none"><span style="color:var(--mute)">Reference</span><span style="font-weight:700">{{ tx.ref }}</span></div></sc-if>
+  </div>
+  <sc-if value="{{ tx.hasTxid }}" hint-placeholder-val="{{ false }}"><a href="{{ tx.explorer }}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin-top:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);text-decoration:none;font:700 14px 'Manrope',sans-serif;flex:none">View on {{ tx.explorerName }} ↗</a></sc-if>
+  <sc-if value="{{ tx.noTxid }}" hint-placeholder-val="{{ false }}"><div style="margin-top:auto;font-size:12px;color:var(--mute);text-align:center;line-height:1.5;flex:none">{{ tx.footnote }}</div></sc-if>
+</div>
+</sc-if>
+
+<!-- ASSET DETAIL -->
+<sc-if value="{{ isAsset }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><img src="{{ asset.logo }}" alt="" style="width:22px;height:22px;border-radius:50%" /><span style="font:800 18px 'Manrope',sans-serif">{{ asset.name }}</span><span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)">{{ asset.sym }}</span></div>
+  <div style="margin-top:16px;flex:none">
+    <div style="font-size:12px;font-weight:600;color:var(--mute)">Price</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px"><span style="font:800 30px/1 'Manrope',sans-serif;letter-spacing:-.03em">{{ asset.priceFull }}</span><span style="font-size:13px;font-weight:700;color:{{ asset.chgColor }}">{{ asset.chg }} today</span></div>
+  </div>
+  <div style="margin-top:14px;height:110px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 6px;box-sizing:border-box;display:flex;flex-direction:column">
+    <svg viewBox="0 0 300 70" preserveAspectRatio="none" style="width:100%;height:70px;display:block"><polyline points="{{ asset.spark }}" fill="none" stroke="{{ asset.chgColor }}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:4px"><span>7 days ago</span><span>Now</span></div>
+  </div>
+  <div style="margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">Your balance</span><span style="text-align:right"><div style="font-weight:700">{{ asset.fiat }}</div><div style="font-size:12px;color:var(--mute)">{{ asset.bal }} {{ asset.sym }}</div></span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">Share of portfolio</span><span style="font-weight:700">{{ asset.share }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">24h range</span><span style="font-weight:700">{{ asset.range }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">7d change</span><span style="font-weight:700;color:{{ asset.chg7Color }}">{{ asset.chg7 }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">Market cap</span><span style="font-weight:700">{{ asset.mcap }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px"><span style="color:var(--mute)">Networks</span><span style="font-weight:700;text-align:right">{{ asset.nets }}</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto;padding-top:14px;flex:none">
+    <button onClick="{{ assetSend }}" style="height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);cursor:pointer;font:700 13px 'Manrope',sans-serif">Send</button>
+    <button onClick="{{ assetReceive }}" style="height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif">Receive</button>
+    <button onClick="{{ assetSwap }}" style="height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif">Swap</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- MANAGE ASSETS -->
+<sc-if value="{{ isManage }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Manage assets</span></div>
+  <div style="color:var(--mute);font-size:13px;line-height:1.5;margin-top:10px;flex:none">Hide what you don't use. Hidden assets still count toward your total.</div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:16px;flex:none">Sort</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <sc-for list="{{ sortOptions }}" as="o" hint-placeholder-count="3"><button onClick="{{ setSort }}" data-sort="{{ o.id }}" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ o.bg }};color:{{ o.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">{{ o.label }}</button></sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:16px;flex:none">Crypto</div>
+  <div style="margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <sc-for list="{{ manageCrypto }}" as="t" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:10px;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><img src="{{ t.logo }}" alt="" style="width:26px;height:26px;border-radius:50%" /><span style="flex:1;font-weight:600">{{ t.name }} <span style="color:var(--mute);font-size:12px">{{ t.sym }}</span></span><button onClick="{{ toggleAsset }}" data-sym="{{ t.sym }}" style="width:40px;height:22px;border:0;border-radius:11px;background:{{ t.swBg }};cursor:pointer;position:relative;padding:0"><span style="position:absolute;top:2px;left:{{ t.swKnob }};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s"></span></button></div>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:16px;flex:none">Cash</div>
+  <div style="margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <sc-for list="{{ manageFiat }}" as="f" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;gap:10px;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><img src="{{ f.flag }}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover" /><span style="flex:1;font-weight:600">{{ f.name }} <span style="color:var(--mute);font-size:12px">{{ f.code }}</span></span><button onClick="{{ toggleAsset }}" data-sym="{{ f.code }}" style="width:40px;height:22px;border:0;border-radius:11px;background:{{ f.swBg }};cursor:pointer;position:relative;padding:0"><span style="position:absolute;top:2px;left:{{ f.swKnob }};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s"></span></button></div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ADD ACCOUNT / IMPORT FUNDS -->
+<sc-if value="{{ isAddAccount }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Add account</span></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:18px;flex:none">
+    <sc-for list="{{ addModes }}" as="m" hint-placeholder-count="3">
+      <button onClick="{{ setAddMode }}" data-mode="{{ m.id }}" style="display:flex;align-items:center;gap:10px;min-height:52px;flex:none;padding:8px 12px;border:1px solid {{ m.border }};border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;text-align:left">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:13px">{{ m.name }}</span><span style="font-size:11px;color:var(--mute);line-height:1.4">{{ m.sub }}</span></span><span style="width:16px;height:16px;border-radius:50%;border:2px solid {{ m.dot }};background:{{ m.dotFill }};box-sizing:border-box;flex:none"></span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:16px">Account name</div>
+  <input value="{{ addName }}" onChange="{{ onAddName }}" placeholder="{{ addNamePh }}" style="margin-top:6px;height:44px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+  <sc-if value="{{ addNeedsPhrase }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px">Recovery phrase of the wallet to import</div>
+    <textarea value="{{ addSecret }}" onChange="{{ onAddSecret }}" placeholder="12 or 24 words" style="margin-top:6px;height:88px;flex:none;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:12px;font-size:14px;line-height:1.6;box-sizing:border-box"></textarea>
+    <div style="font-size:11px;color:var(--mute);margin-top:6px;line-height:1.4">Halley moves every balance found on Tron, Solana and BNB Chain into this account's custody balance. The old wallet is emptied.</div>
+  </sc-if>
+  <sc-if value="{{ addNeedsKey }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px">Private key</div>
+    <input value="{{ addSecret }}" onChange="{{ onAddSecret }}" placeholder="64-character hex key" style="margin-top:6px;height:44px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:0 12px;font-size:13px;box-sizing:border-box" />
+    <div style="font-size:11px;color:var(--mute);margin-top:6px;line-height:1.4">Moves the balance of that one address into custody.</div>
+  </sc-if>
+  <div style="min-height:16px;flex:none;font-size:12px;font-weight:600;color:{{ addHintColor }};margin-top:8px">{{ addHint }}</div>
+  <button onClick="{{ doAdd }}" disabled="{{ addDisabled }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none;opacity:{{ addBtnOpacity }}">{{ addCta }}</button>
+</div>
+</sc-if>
+
+<!-- SEND -->
+<sc-if value="{{ isSend }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Send</span><span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)">{{ acct.name }}</span></div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:18px">Asset</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <sc-for list="{{ sendAssets }}" as="a" hint-placeholder-count="4">
+      <button onClick="{{ setSendSym }}" data-sym="{{ a.sym }}" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ a.bg }};color:{{ a.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><img src="{{ a.logo }}" alt="" style="width:14px;height:14px;border-radius:50%" />{{ a.sym }}</button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px">Recipient's network</div>
+  <div style="display:grid;grid-template-columns:repeat({{ sendNetCount }},1fr);gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <sc-for list="{{ sendNets }}" as="n" hint-placeholder-count="3">
+      <button onClick="{{ setSendNet }}" data-net="{{ n.id }}" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ n.bg }};color:{{ n.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><img src="{{ n.logo }}" alt="" style="width:14px;height:14px;border-radius:50%" />{{ n.name }}</button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px">To</div>
+  <input value="{{ sendTo }}" onChange="{{ onSendTo }}" placeholder="{{ addrPlaceholder }}" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ sendToBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:13px;box-sizing:border-box" />
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px">Amount</div>
+  <div style="margin-top:6px;display:flex;align-items:center;background:var(--panel);border:1px solid {{ sendAmtBorder }};border-radius:10px;height:56px;flex:none;padding:0 12px;box-sizing:border-box">
+    <input value="{{ sendAmt }}" onChange="{{ onSendAmt }}" placeholder="0.00" inputMode="decimal" style="flex:1;min-width:0;background:none;border:0;color:var(--fg);font:700 24px 'Manrope',sans-serif;letter-spacing:-.02em;padding:0" />
+    <span style="font-size:13px;font-weight:700;color:var(--mute);margin-right:10px">{{ sendTok.sym }}</span>
+    <button onClick="{{ setMax }}" style="height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--fg);cursor:pointer;font:700 11px 'Manrope',sans-serif">Max</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--mute)"><span>≈ {{ sendFiat }}</span><span>Available {{ sendTok.bal }}</span></div>
+  <div style="min-height:16px;flex:none;font-size:12px;font-weight:600;color:var(--down);margin-top:8px">{{ sendErr }}</div>
+  <button onClick="{{ reviewSend }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">Review</button>
+</div>
+</sc-if>
+
+<!-- CONFIRM -->
+<sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="send" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Confirm</span></div>
+  <div style="text-align:center;margin-top:28px"><div style="font:800 36px/1 'Manrope',sans-serif;letter-spacing:-.03em">{{ sendAmt }} <span style="font-size:18px;color:var(--mute)">{{ sendTok.sym }}</span></div><div style="font-size:13px;color:var(--mute);margin-top:8px">≈ {{ sendFiat }}</div></div>
+  <div style="margin-top:24px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">From</span><span style="font-weight:700">{{ acct.name }}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">To</span><span style="font-size:12px;font-weight:600;word-break:break-all;text-align:right">{{ sendTo }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">Network</span><span style="font-weight:700">{{ sendNetName }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="color:var(--mute)">Recipient gets</span><span style="font-weight:700">{{ sendAmt }} {{ sendTok.sym }}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px"><span style="color:var(--mute)">Arrives in</span><span style="font-weight:700">{{ speed }}</span></div>
+  </div>
+  <div style="margin-top:10px;flex:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.5;color:var(--mute)"><span style="color:var(--fg);font-weight:700">Sent from a one-time address.</span> Each transfer out of Halley leaves from a fresh address, so recipients can't link your payments.<div style="font-size:11px;word-break:break-all;margin-top:4px">{{ fromAddr }}</div></div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:auto;padding-top:12px">
+    <button onClick="{{ nav }}" data-to="home" style="height:48px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:700 14px 'Manrope',sans-serif;cursor:pointer">Cancel</button>
+    <button onClick="{{ confirmSend }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer">Confirm send</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- DONE -->
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;animation:rise .25s ease;text-align:center">
+  <div style="width:60px;height:60px;border-radius:50%;background:var(--up);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800">✓</div>
+  <div style="font:800 22px 'Manrope',sans-serif;margin-top:20px">{{ doneTitle }}</div>
+  <div style="color:var(--mute);margin-top:6px;line-height:1.5">{{ doneSub }}</div>
+  <sc-if value="{{ doneAddr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:11px;color:var(--mute);word-break:break-all;line-height:1.5"><span style="font-weight:700;color:var(--fg)">From</span> {{ doneAddr }}</div></sc-if>
+  <button onClick="{{ goHomeActivity }}" style="height:48px;width:100%;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto">Done</button>
+</div>
+</sc-if>
+
+<!-- RECEIVE -->
+<sc-if value="{{ isReceive }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Receive</span><span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)">{{ acct.name }}</span></div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:16px">Asset</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <sc-for list="{{ recvAssets }}" as="a" hint-placeholder-count="4">
+      <button onClick="{{ setRecvSym }}" data-sym="{{ a.sym }}" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ a.bg }};color:{{ a.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px"><img src="{{ a.logo }}" alt="" style="width:14px;height:14px;border-radius:50%" />{{ a.sym }}</button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:12px">Sender's network</div>
+  <div style="display:grid;grid-template-columns:repeat({{ recvNetCount }},1fr);gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <sc-for list="{{ recvNets }}" as="n" hint-placeholder-count="3">
+      <button onClick="{{ setRecvNet }}" data-net="{{ n.id }}" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ n.bg }};color:{{ n.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><img src="{{ n.logo }}" alt="" style="width:14px;height:14px;border-radius:50%" />{{ n.name }}</button>
+    </sc-for>
+  </div>
+  <div style="margin:16px auto 0;width:150px;height:150px;background:#fff;border-radius:10px;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);flex:none">
+    <sc-for list="{{ qr }}" as="c" hint-placeholder-count="441"><div style="background:{{ c }}"></div></sc-for>
+  </div>
+  <div style="margin-top:12px;flex:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;font-weight:600;line-height:1.5;word-break:break-all;text-align:center">{{ recvAddr }}</div>
+  <div style="margin-top:8px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center">{{ recvNote }}</div>
+  <button onClick="{{ copyRecv }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">Copy address</button>
+</div>
+</sc-if>
+
+<!-- SWAP -->
+<sc-if value="{{ isSwap }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Swap</span><span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)">{{ acct.name }}</span></div>
+  <div style="margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute)"><span>You pay</span><span>Available {{ swapFrom.bal }}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+      <input value="{{ swapAmt }}" onChange="{{ onSwapAmt }}" placeholder="0.00" inputMode="decimal" style="flex:1;min-width:0;background:none;border:0;color:var(--fg);font:700 26px 'Manrope',sans-serif;letter-spacing:-.02em;padding:0" />
+      <button onClick="{{ openPickFrom }}" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif"><sc-if value="{{ swapFrom.isFiat }}" hint-placeholder-val="{{ false }}"><img src="{{ swapFrom.flag }}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;flex:none" /></sc-if><sc-if value="{{ swapFrom.isCrypto }}" hint-placeholder-val="{{ true }}"><img src="{{ swapFrom.logo }}" alt="" style="width:20px;height:20px;border-radius:50%" /></sc-if>{{ swapFrom.sym }}<span style="color:var(--mute);font-size:10px">▼</span></button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;margin:-14px 0;position:relative;z-index:1"><button onClick="{{ flipSwap }}" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer;font-size:14px;display:grid;place-items:center">⇅</button></div>
+  <div style="border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute)"><span>You receive</span><span>Available {{ swapTo.bal }}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+      <div style="flex:1;min-width:0;font:700 26px 'Manrope',sans-serif;letter-spacing:-.02em;color:{{ swapOutColor }}">{{ swapOut }}</div>
+      <button onClick="{{ openPickTo }}" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif"><sc-if value="{{ swapTo.isFiat }}" hint-placeholder-val="{{ false }}"><img src="{{ swapTo.flag }}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;flex:none" /></sc-if><sc-if value="{{ swapTo.isCrypto }}" hint-placeholder-val="{{ true }}"><img src="{{ swapTo.logo }}" alt="" style="width:20px;height:20px;border-radius:50%" /></sc-if>{{ swapTo.sym }}<span style="color:var(--mute);font-size:10px">▼</span></button>
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--mute)">
+    <div style="display:flex;justify-content:space-between"><span>Rate</span><span style="color:var(--fg);font-weight:600">{{ swapRate }}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Settles</span><span style="color:var(--fg);font-weight:600">Instantly</span></div>
+  </div>
+  <div style="font-size:11px;color:var(--mute);margin-top:10px;line-height:1.4">Crypto to cash, cash to crypto, or crypto to crypto. The rate includes everything.</div>
+  <button onClick="{{ doSwap }}" disabled="{{ swapDisabled }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;opacity:{{ swapBtnOpacity }}">{{ swapCta }}</button>
+</div>
+<!-- ASSET PICKER SHEET -->
+<sc-if value="{{ pickOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePick }}" style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:6"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;max-height:82%;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;z-index:7;display:flex;flex-direction:column;animation:sheet .22s ease">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;flex:none"><span style="font:800 16px 'Manrope',sans-serif">{{ pickTitle }}</span><button onClick="{{ closePick }}" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px">✕</button></div>
+  <div style="overflow:auto;display:flex;flex-direction:column;padding:0 10px 12px">
+    <div style="font-size:12px;font-weight:600;color:var(--mute);padding:4px 8px 6px;flex:none">Crypto</div>
+    <sc-for list="{{ pickCrypto }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ pickAsset }}" data-sym="{{ t.sym }}" style="display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 8px;border:0;border-radius:10px;background:{{ t.bg }};color:var(--fg);cursor:pointer;text-align:left;font:inherit;flex:none"><img src="{{ t.logo }}" alt="" style="width:32px;height:32px;border-radius:50%" /><span><div style="font-weight:700">{{ t.sym }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ t.name }}</div></span><span style="font-weight:700;font-size:13px">{{ t.bal }}</span></button>
+    </sc-for>
+    <div style="font-size:12px;font-weight:600;color:var(--mute);padding:10px 8px 6px;flex:none">Cash</div>
+    <sc-for list="{{ pickFiat }}" as="f" hint-placeholder-count="3">
+      <button onClick="{{ pickAsset }}" data-sym="{{ f.sym }}" style="display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 8px;border:0;border-radius:10px;background:{{ f.bg }};color:var(--fg);cursor:pointer;text-align:left;font:inherit;flex:none"><img src="{{ f.flag }}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:block;flex:none" /><span><div style="font-weight:700">{{ f.sym }}</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ f.name }}</div></span><span style="font-weight:700;font-size:13px">{{ f.bal }}</span></button>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- CASH -->
+<sc-if value="{{ isCash }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Cash</span><span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)">{{ acct.name }}</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <button onClick="{{ setCashMode }}" data-mode="deposit" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ depBg }};color:{{ depFg }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Deposit</button>
+    <button onClick="{{ setCashMode }}" data-mode="withdraw" style="height:34px;flex:none;border:0;border-radius:7px;background:{{ wdBg }};color:{{ wdFg }};cursor:pointer;font:700 13px 'Manrope',sans-serif">Withdraw</button>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:18px;flex:none">Currency</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;flex:none">
+    <sc-for list="{{ fiats }}" as="f" hint-placeholder-count="3">
+      <button onClick="{{ setCashCur }}" data-cur="{{ f.code }}" style="height:56px;flex:none;border:1px solid {{ f.border }};border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 10px;text-align:left">
+        <span style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px"><img src="{{ f.flag }}" alt="" style="width:16px;height:16px;border-radius:50%;object-fit:cover;display:block;flex:none" />{{ f.code }}</span><span style="font-size:11px;color:var(--mute)">{{ f.balStr }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Amount</div>
+  <div style="margin-top:6px;display:flex;align-items:center;background:var(--panel);border:1px solid {{ cashAmtBorder }};border-radius:10px;height:60px;flex:none;padding:0 12px;box-sizing:border-box">
+    <span style="font:700 22px 'Manrope',sans-serif;color:var(--mute);margin-right:6px">{{ cashCur.symbol }}</span>
+    <input value="{{ cashAmt }}" onChange="{{ onCashAmt }}" placeholder="0.00" inputMode="decimal" style="flex:1;min-width:0;background:none;border:0;color:var(--fg);font:700 24px 'Manrope',sans-serif;letter-spacing:-.02em;padding:0" />
+    <sc-if value="{{ isWithdraw }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cashMax }}" style="height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--fg);cursor:pointer;font:700 11px 'Manrope',sans-serif">Max</button></sc-if>
+  </div>
+  <div style="margin-top:8px;font-size:12px;color:var(--mute);flex:none">{{ cashHint }}</div>
+  <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ cashErr }}</div>
+
+  <!-- DEPOSIT: rail info -->
+  <sc-if value="{{ isDeposit }}" hint-placeholder-val="{{ true }}">
+    <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">How</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;flex:none">
+      <div style="display:flex;align-items:center;gap:10px;height:52px;flex:none;padding:0 12px;border:1px solid var(--acc);border-radius:10px;background:var(--panel)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:13px">{{ railName }}</span><span style="font-size:11px;color:var(--mute)">{{ railDepositTiming }}</span></span><span style="width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);background:var(--acc);box-sizing:border-box"></span></div>
+      <div style="display:flex;align-items:center;gap:10px;height:48px;flex:none;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);opacity:.45"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:13px">Debit card</span><span style="font-size:11px;color:var(--mute)">Coming soon</span></span><span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute)">Soon</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--mute);line-height:1.5;margin-top:10px;flex:none">Transfers must come from a bank account in your own name.</div>
+    <button onClick="{{ goDepositDetails }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;padding-top:0;flex:none">{{ cashCta }}</button>
+  </sc-if>
+
+  <!-- WITHDRAW: destination form -->
+  <sc-if value="{{ isWithdraw }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Send to</div>
+    <!-- ARS -->
+    <sc-if value="{{ curIsARS }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+        <button onClick="{{ setArsType }}" data-t="cbu" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ arsCbuBg }};color:{{ arsCbuFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">CBU / CVU</button>
+        <button onClick="{{ setArsType }}" data-t="alias" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ arsAliasBg }};color:{{ arsAliasFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Alias</button>
+      </div>
+      <sc-if value="{{ arsIsCbu }}" hint-placeholder-val="{{ true }}">
+        <input value="{{ bkCbu }}" onChange="{{ onBkCbu }}" placeholder="22 digits" inputMode="numeric" maxLength="22" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkCbuBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;flex:none"><span>{{ cbuBankHint }}</span><span>{{ cbuCount }}/22</span></div>
+        <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkCbuErr }}</div>
+      </sc-if>
+      <sc-if value="{{ arsIsAlias }}" hint-placeholder-val="{{ false }}">
+        <input value="{{ bkAlias }}" onChange="{{ onBkAlias }}" placeholder="e.g. juan.perez.mp" maxLength="20" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkAliasBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+        <div style="font-size:11px;color:var(--mute);margin-top:4px;flex:none">6–20 characters: letters, numbers, dots or hyphens</div>
+        <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkAliasErr }}</div>
+      </sc-if>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account holder CUIT / CUIL</div>
+      <input value="{{ bkCuit }}" onChange="{{ onBkCuit }}" placeholder="11 digits" inputMode="numeric" maxLength="13" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkCuitBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkCuitErr }}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account holder name</div>
+      <input value="{{ bkHolder }}" onChange="{{ onBkHolder }}" placeholder="As it appears at the bank"  style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkHolderBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkHolderErr }}</div>
+      <div style="font-size:11px;color:var(--mute);line-height:1.5;margin-top:6px;flex:none">Argentine banks require the destination account to belong to you. The CUIT/CUIL must match the account holder.</div>
+    </sc-if>
+    <!-- USD -->
+    <sc-if value="{{ curIsUSD }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+        <button onClick="{{ setUsType }}" data-t="ach" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ usAchBg }};color:{{ usAchFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">ACH · 1–3 days</button>
+        <button onClick="{{ setUsType }}" data-t="wire" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ usWireBg }};color:{{ usWireFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Wire · same day</button>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Routing number (ABA)</div>
+      <input value="{{ bkRouting }}" onChange="{{ onBkRouting }}" placeholder="9 digits" inputMode="numeric" maxLength="9" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkRoutingBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="font-size:11px;color:var(--mute);margin-top:4px;flex:none">{{ routingBankHint }}</div>
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkRoutingErr }}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account number</div>
+      <input value="{{ bkAccount }}" onChange="{{ onBkAccount }}" placeholder="4–17 digits" inputMode="numeric" maxLength="17" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkAccountBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkAccountErr }}</div>
+      <sc-if value="{{ usIsAch }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account type</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:4px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+          <button onClick="{{ setAcctType }}" data-t="checking" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ chkBg }};color:{{ chkFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Checking</button>
+          <button onClick="{{ setAcctType }}" data-t="savings" style="height:32px;flex:none;border:0;border-radius:7px;background:{{ savBg }};color:{{ savFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Savings</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ usIsWire }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Bank name</div>
+        <input value="{{ bkBankName }}" onChange="{{ onBkBankName }}" placeholder="e.g. Chase"  style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkBankNameBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+        <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkBankNameErr }}</div>
+      </sc-if>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account holder name</div>
+      <input value="{{ bkHolder }}" onChange="{{ onBkHolder }}" placeholder="Full legal name"  style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkHolderBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkHolderErr }}</div>
+      <div style="font-size:11px;color:var(--mute);line-height:1.5;margin-top:6px;flex:none">{{ usNote }}</div>
+    </sc-if>
+    <!-- EUR -->
+    <sc-if value="{{ curIsEUR }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:6px;padding:10px 12px;flex:none;border:1px solid var(--acc);border-radius:10px;background:var(--panel);display:flex;align-items:center;gap:10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:13px">SEPA transfer</span><span style="font-size:11px;color:var(--mute)">Instant where supported, otherwise next business day</span></span><span style="width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);background:var(--acc);box-sizing:border-box"></span></div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">IBAN</div>
+      <input value="{{ bkIban }}" onChange="{{ onBkIban }}" placeholder="DE89 3704 0044 0532 0130 00" maxLength="42" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkIbanBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="font-size:11px;color:var(--mute);margin-top:4px;flex:none">{{ ibanCountryHint }}</div>
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkIbanErr }}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">BIC / SWIFT (optional)</div>
+      <input value="{{ bkBic }}" onChange="{{ onBkBic }}" placeholder="8 or 11 characters" maxLength="11" style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkBicBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkBicErr }}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;flex:none">Account holder name</div>
+      <input value="{{ bkHolder }}" onChange="{{ onBkHolder }}" placeholder="Full legal name"  style="margin-top:6px;height:46px;flex:none;background:var(--panel);border:1px solid {{ bkHolderBorder }};border-radius:10px;color:var(--fg);padding:0 12px;font-size:14px;font-weight:600;box-sizing:border-box" />
+      <div style="min-height:14px;flex:none;font-size:11px;font-weight:600;color:var(--down);margin-top:4px">{{ bkHolderErr }}</div>
+    </sc-if>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--mute);font-size:12px;cursor:pointer;flex:none"><input type="checkbox" checked="{{ saveBene }}" onChange="{{ toggleSaveBene }}" style="accent-color:var(--acc);margin:0" />Save this account for next time</label>
+    <button onClick="{{ reviewWithdraw }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:14px;flex:none">{{ cashCta }}</button>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- CASH: DEPOSIT DETAILS -->
+<sc-if value="{{ isCashDeposit }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="cash" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Deposit {{ cashCur.code }}</span><img src="{{ cashCur.flag }}" alt="" style="margin-left:auto;width:20px;height:20px;border-radius:50%;object-fit:cover" /></div>
+  <div style="color:var(--mute);font-size:13px;line-height:1.5;margin-top:12px;flex:none">Send <span style="color:var(--fg);font-weight:700">{{ cashAmtStr }}</span> by {{ railName }} to the account below. Include the reference so we can match it to you.</div>
+  <div style="margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <sc-for list="{{ depositFields }}" as="d" hint-placeholder-count="4">
+      <button onClick="{{ copyField }}" data-val="{{ d.value }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;text-align:left;font:inherit;flex:none"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11px;color:var(--mute)">{{ d.label }}</span><span style="font-weight:700;font-size:13px;word-break:break-all">{{ d.value }}</span></span><span style="font-size:12px;color:var(--mute);flex:none">⧉</span></button>
+    </sc-for>
+  </div>
+  <div style="margin-top:10px;padding:10px 12px;border:1px solid var(--warn);border-radius:10px;font-size:12px;line-height:1.5;color:var(--fg);flex:none"><span style="font-weight:700">Reference is required.</span> Transfers without it, or from an account not in your name, are returned.</div>
+  <div style="font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5;flex:none">{{ railDepositTiming }}. You'll see it under Activity as Pending until it clears.</div>
+  <button onClick="{{ confirmDeposit }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">I've made the transfer</button>
+</div>
+</sc-if>
+
+<!-- CASH: WITHDRAW CONFIRM -->
+<sc-if value="{{ isCashConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="cash" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Confirm withdrawal</span></div>
+  <div style="text-align:center;margin-top:24px;flex:none"><div style="font:800 34px/1 'Manrope',sans-serif;letter-spacing:-.03em">{{ cashAmtStr }}</div><div style="font-size:13px;color:var(--mute);margin-top:8px">via {{ railName }}</div></div>
+  <div style="margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <sc-for list="{{ withdrawSummary }}" as="d" hint-placeholder-count="4">
+      <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none"><span style="color:var(--mute);flex:none">{{ d.label }}</span><span style="font-weight:700;text-align:right;word-break:break-all;font-size:13px">{{ d.value }}</span></div>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5;flex:none">{{ railWithdrawTiming }}. The name on the destination account must match yours.</div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:auto;padding-top:12px;flex:none">
+    <button onClick="{{ nav }}" data-to="cash" style="height:48px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:700 14px 'Manrope',sans-serif;cursor:pointer">Back</button>
+    <button onClick="{{ confirmWithdraw }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer">Confirm</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ nav }}" data-to="home" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Settings</span></div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:18px;flex:none">Account</div>
+  <div style="margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none"><span style="width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 12px 'Manrope',sans-serif;flex:none">{{ acct.initials }}</span><input value="{{ settingsName }}" onChange="{{ onSettingsName }}" onBlur="{{ saveSettingsName }}" onKeyDown="{{ settingsNameKey }}" style="flex:1;min-width:0;height:32px;background:none;border:0;border-bottom:1px dashed var(--line);color:var(--fg);font:700 14px 'Manrope',sans-serif;padding:0" /><span style="font-size:11px;color:var(--mute)">tap to rename</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:48px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><span style="font-weight:600">Sign-in method</span><span style="color:var(--mute);font-weight:600;font-size:13px">{{ authMethodLabelCap }}</span></div>
+    <button onClick="{{ openAccountsFromSettings }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;flex:none;padding:0 14px;border:0;background:none;color:var(--fg);cursor:pointer;font:600 14px 'Manrope',sans-serif"><span>Switch, add or import</span><span style="color:var(--mute);font-weight:600">{{ accountCount }} ›</span></button>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:18px;flex:none">Appearance</div>
+  <div style="margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><span style="font-weight:600">Theme</span>
+      <div style="display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden">
+        <button onClick="{{ setDark }}" style="height:28px;padding:0 12px;border:0;background:{{ darkBg }};color:{{ darkFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Dark</button>
+        <button onClick="{{ setLight }}" style="height:28px;padding:0 12px;border:0;background:{{ lightBg }};color:{{ lightFg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">Light</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><span style="font-weight:600">Accent color</span>
+      <div style="display:flex;gap:8px">
+        <sc-for list="{{ accents }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ setAccent }}" data-id="{{ c.id }}" title="{{ c.id }}" style="width:24px;height:24px;border-radius:50%;background:{{ c.color }};border:2px solid {{ c.ring }};box-shadow:0 0 0 2px var(--panel) inset;cursor:pointer;padding:0"></button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><span style="font-weight:600">Display currency</span>
+      <div style="display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden">
+        <sc-for list="{{ currencies }}" as="c" hint-placeholder-count="3"><button onClick="{{ setCurrency }}" data-cur="{{ c.code }}" style="height:28px;padding:0 10px;border:0;background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;font:700 12px 'Manrope',sans-serif">{{ c.code }}</button></sc-for>
+      </div>
+    </div>
+    <button onClick="{{ nav }}" data-to="manage" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;flex:none;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;font:600 14px 'Manrope',sans-serif"><span>Assets shown & order</span><span style="color:var(--mute);font-weight:600;font-size:12px">{{ manageSummary }} ›</span></button>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px"><span style="font-weight:600">Hide balances</span><button onClick="{{ toggleHide }}" style="width:40px;height:22px;border:0;border-radius:11px;background:{{ hideBg }};cursor:pointer;position:relative;padding:0"><span style="position:absolute;top:2px;left:{{ hideKnob }};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s"></span></button></div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:18px;flex:none">Security</div>
+  <div style="margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:none;display:flex;flex-direction:column">
+    <button onClick="{{ nav }}" data-to="twofa" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;flex:none;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;font:600 14px 'Manrope',sans-serif"><span>Two-factor login</span><span style="display:flex;align-items:center;gap:6px;color:{{ twofaColor }};font-weight:700;font-size:12px"><span style="width:6px;height:6px;border-radius:50%;background:{{ twofaColor }}"></span>{{ twofaStatus }} <span style="color:var(--mute)">›</span></span></button>
+    <button onClick="{{ openRecoveryFromSettings }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;flex:none;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;font:600 14px 'Manrope',sans-serif"><span>Recovery code</span><span style="color:var(--mute);font-weight:600;font-size:12px">View or regenerate ›</span></button>
+    <sc-if value="{{ authIsPassword }}" hint-placeholder-val="{{ true }}"><button onClick="{{ changePassword }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;flex:none;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;font:600 14px 'Manrope',sans-serif"><span>Change password</span><span style="color:var(--mute)">›</span></button></sc-if>
+    <sc-if value="{{ authIsTelegram }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px;border-bottom:1px solid var(--line)"><span style="font-weight:600">Linked Telegram</span><span style="color:var(--mute);font-weight:600;font-size:13px">@you · relink ›</span></div></sc-if>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 14px"><span style="font-weight:600">Auto-lock</span><span style="color:var(--mute);font-weight:600">5 min ›</span></div>
+  </div>
+  <div style="font-size:11px;color:var(--mute);line-height:1.5;margin-top:14px;flex:none">Assets are held in Halley's custody. There is no seed phrase — your sign-in method, recovery code and two-factor protect your account.</div>
+  <button onClick="{{ lock }}" style="height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:14px;flex:none">Log out</button>
+  <div style="text-align:center;font-size:11px;color:var(--mute);margin-top:10px;padding-bottom:4px;flex:none">Halley v0.8</div>
+</div>
+</sc-if>
+
+<!-- 2FA SETUP -->
+<sc-if value="{{ isTwofa }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;box-sizing:border-box;animation:rise .2s ease;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ nav }}" data-to="settings" style="border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:0 4px 0 0">←</button><span style="font:800 18px 'Manrope',sans-serif">Two-factor login</span></div>
+  <sc-if value="{{ twofaEnabled }}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;align-items:center;gap:12px"><span style="width:36px;height:36px;border-radius:50%;background:var(--up);color:#fff;display:grid;place-items:center;font-weight:800">✓</span><span style="flex:1"><div style="font-weight:700">Enabled</div><div style="font-size:12px;color:var(--mute);margin-top:2px">{{ twofaMethodLabel }} · asked at every login</div></span></div>
+    <div style="font-size:13px;color:var(--mute);line-height:1.5;margin-top:14px">Turning this off means only your password protects the account.</div>
+    <button onClick="{{ disableTwofa }}" style="height:44px;border:1px solid var(--down);border-radius:10px;background:transparent;color:var(--down);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto">Turn off two-factor</button>
+  </sc-if>
+  <sc-if value="{{ twofaChoose }}" hint-placeholder-val="{{ false }}">
+    <div style="color:var(--mute);line-height:1.5;margin-top:14px">Add a second step to log in. Pick how you want to get codes.</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:16px">
+      <button onClick="{{ pickTwofa }}" data-method="app" style="display:flex;align-items:center;gap:12px;flex:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);cursor:pointer;text-align:left"><span style="width:36px;height:36px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px">123</span><span style="flex:1"><div style="font-weight:700">Authenticator app</div><div style="font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4">Google Authenticator, Authy, 1Password. Works offline.</div></span><span style="color:var(--mute)">›</span></button>
+      <button onClick="{{ pickTwofa }}" data-method="telegram" style="display:flex;align-items:center;gap:12px;flex:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);cursor:pointer;text-align:left"><span style="width:36px;height:36px;border-radius:10px;background:#2aabee;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px">➤</span><span style="flex:1"><div style="font-weight:700">Telegram</div><div style="font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4">Codes arrive as a message from the Halley bot.</div></span><span style="color:var(--mute)">›</span></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ twofaSetupApp }}" hint-placeholder-val="{{ false }}">
+    <div style="font-weight:700;margin-top:16px">1. Scan this in your authenticator app</div>
+    <div style="margin:12px auto 0;width:150px;height:150px;flex:none;background:#fff;border-radius:10px;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr)">
+      <sc-for list="{{ totpQr }}" as="c" hint-placeholder-count="441"><div style="background:{{ c }}"></div></sc-for>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--mute);margin-top:6px">or enter the key manually</div>
+    <button onClick="{{ copySecret }}" style="margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:700 13px 'Manrope',sans-serif;letter-spacing:.12em">JBSW Y3DP EHPK 3PXP</button>
+    <div style="font-weight:700;margin-top:16px">2. Enter the 6-digit code it shows</div>
+    <input value="{{ otp }}" onChange="{{ onOtp }}" placeholder="000 000" inputMode="numeric" maxLength="6" style="margin-top:8px;height:48px;flex:none;background:var(--panel);border:1px solid {{ otpBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font:800 20px 'Manrope',sans-serif;box-sizing:border-box;letter-spacing:.3em;text-align:center" />
+    <div style="min-height:16px;flex:none;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ otpErr }}</div>
+    <button onClick="{{ enableTwofa }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">Turn on</button>
+  </sc-if>
+  <sc-if value="{{ twofaSetupTelegram }}" hint-placeholder-val="{{ false }}">
+    <div style="font-weight:700;margin-top:16px">1. Link your Telegram</div>
+    <div style="color:var(--mute);line-height:1.5;margin-top:4px;font-size:13px">Open the Halley bot and send it this link code. Only your Telegram account will receive codes.</div>
+    <a href="#" style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:12px;border-radius:10px;background:#2aabee;color:#fff;text-decoration:none;font:700 13px 'Manrope',sans-serif">Open @HalleyAuthBot ↗</a>
+    <button onClick="{{ copyLinkCode }}" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer;font:800 20px 'Manrope',sans-serif;letter-spacing:.2em">HX7-42KQ</button>
+    <div style="font-weight:700;margin-top:16px">2. Enter the code the bot sends back</div>
+    <input value="{{ otp }}" onChange="{{ onOtp }}" placeholder="000 000" inputMode="numeric" maxLength="6" style="margin-top:8px;height:48px;flex:none;background:var(--panel);border:1px solid {{ otpBorder }};border-radius:10px;color:var(--fg);padding:0 14px;font:800 20px 'Manrope',sans-serif;box-sizing:border-box;letter-spacing:.3em;text-align:center" />
+    <div style="min-height:16px;flex:none;font-size:12px;font-weight:600;color:var(--down);margin-top:6px">{{ otpErr }}</div>
+    <button onClick="{{ enableTwofa }}" style="height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:700 14px 'Manrope',sans-serif;cursor:pointer;margin-top:auto;flex:none">Turn on</button>
+  </sc-if>
+</div>
+</sc-if>
+
+</sc-if>
+</div>
+<div style="font-size:12px;line-height:1.5;color:#5a5c60;text-align:center;max-width:360px">Cash → Withdraw asks for real bank details: CBU/CVU/alias + CUIT for ARS, ABA routing + account for USD (ACH/wire), IBAN for EUR — all checksum-validated. Deposits show Halley's account details plus a reference. Any 6 digits work as a demo code; any 16 characters as a demo recovery code.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;'dark'|'light'&quot;,&quot;section&quot;:&quot;Appearance&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;onboard&quot;,&quot;unlock&quot;,&quot;addAccount&quot;,&quot;send&quot;,&quot;receive&quot;,&quot;swap&quot;,&quot;cash&quot;,&quot;settings&quot;,&quot;twofa&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const ICON='https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/';
+const NETS = {
+  tron:{id:'tron',name:'Tron',logo:ICON+'trx.svg',addr:'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',ph:'Tron address (starts with T)',fee:'1 USDT',speed:'a few seconds',std:'TRC-20'},
+  sol:{id:'sol',name:'Solana',logo:ICON+'sol.svg',addr:'7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',ph:'Solana address',fee:'0.05 USDT',speed:'about a second',std:'SPL'},
+  bnb:{id:'bnb',name:'BNB Chain',logo:ICON+'bnb.svg',addr:'0x8f3aE21b4c9D7e5F0a12B6c8d9E4f7A3b5C6d8E1',ph:'BNB Chain address (starts with 0x)',fee:'0.10 USDT',speed:'a few seconds',std:'BEP-20'}
+};
+const ASSETS=[
+  {sym:'USDT',name:'Tether USD',price:1,chg:0,logo:ICON+'usdt.svg',chains:['tron','sol','bnb']},
+  {sym:'TRX',name:'Tron',price:.121,chg:2.4,logo:ICON+'trx.svg',chains:['tron']},
+  {sym:'SOL',name:'Solana',price:148,chg:3.1,logo:ICON+'sol.svg',chains:['sol']},
+  {sym:'BNB',name:'BNB',price:590,chg:.6,logo:ICON+'bnb.svg',chains:['bnb']}
+];
+const EXPLORER={tron:{name:'Tronscan',url:'https://tronscan.org/#/transaction/'},sol:{name:'Solscan',url:'https://solscan.io/tx/'},bnb:{name:'BscScan',url:'https://bscscan.com/tx/'}};
+const D=(d,hm)=>new Date(d+'T'+hm+':00').getTime();
+const BASE_ACT=[
+ {icon:'↓',title:'Received USDT',sub:'Tron · from TAbc…Lp2z',amt:'+2,000 USDT',dir:1,status:'Done',ts:D('2026-09-16','14:32'),net:'tron',from:'TAbcR9kQ2mPzX7vLwYt3nHdS8cJfUeWq4Lp2z',to:'deposit',txid:'7f3a9c1e5b2d8046a1c3e5f7b9d2a4c6e8f0b1d3a5c7e9f1b3d5a7c9e1f3b5d7'},
+ {icon:'↑',title:'Sent USDT',sub:'Solana · to 3Nf…p9Qa',amt:'−500 USDT',dir:-1,status:'Done',ts:D('2026-09-15','09:10'),net:'sol',to:'3NfQx8Wm2rTkLp7vHs9dYcB4eJa6gZu1oKnMp9Qa',from:'oneTime',txid:'4Kz9pQ2mVx7LbT3nR8wYc5eHd1fJa6gUo2iSk8tNvB3yXr7qWm4zPl9cD6hF1jE5'},
+ {icon:'⇄',title:'Swapped SOL → USDT',sub:'Instant swap',amt:'+300 USDT',dir:1,status:'Done',ts:D('2026-09-14','18:45'),rate:'1 SOL = 146.52 USDT',pay:'2.0475 SOL'},
+ {icon:'↓',title:'Received BNB',sub:'BNB Chain · from 0x71…c0F2',amt:'+1.2 BNB',dir:1,status:'Done',ts:D('2026-09-12','11:02'),net:'bnb',from:'0x71a3B9c4D2e5F6a7B8c9D0e1F2a3B4c5D6e7c0F2',to:'deposit',txid:'0x9e2f4a6c8b1d3e5f7a9c2b4d6e8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6'},
+ {icon:'↓',title:'Deposit USD',sub:'Bank transfer',amt:'+$1,000.00 USD',dir:1,status:'Done',ts:D('2026-09-10','08:20'),method:'Bank transfer',ref:'HAL-DEP-88213'}
+];
+const fmtWhen=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});};
+const fmtWhenFull=ts=>new Date(ts).toLocaleString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const fakeTx=(net,seed)=>{let h=hash(net+seed);const nx=()=>{h=(h^(h<<13))>>>0;h=(h^(h>>>17))>>>0;h=(h^(h<<5))>>>0;return h;};return net==='sol'?Array.from({length:88},()=>B58[nx()%58]).join(''):(net==='bnb'?'0x':'')+Array.from({length:64},()=>HEX[nx()%16]).join('');};
+const MARKET={USDT:{mcap:'$168.4B',range:'$0.999 – $1.001',chg7:0.0},TRX:{mcap:'$10.4B',range:'$0.117 – $0.123',chg7:5.2},SOL:{mcap:'$71.8B',range:'$142.10 – $151.30',chg7:-2.4},BNB:{mcap:'$85.1B',range:'$581 – $596',chg7:1.9}};
+const FLAG='https://flagcdn.com/w80/';
+const FIAT=[{code:'USD',name:'US Dollar',symbol:'$',rate:1,flag:FLAG+'us.png'},{code:'EUR',name:'Euro',symbol:'€',rate:1.08,flag:'./assets/eu.svg'},{code:'ARS',name:'Argentine Peso',symbol:'$',rate:1/1350,flag:FLAG+'ar.png'}];
+const RAILS={
+  ARS:{name:'Transferencia bancaria (CBU/CVU)',depTiming:'Usually credited within minutes, up to 1 business day',wdTiming:'Arrives within minutes, up to 1 business day',
+       deposit:{'Account holder':'Halley Custodia S.A.','CUIT':'30-71234567-8','CVU':'0000003100012345678901','Alias':'HALLEY.CUSTODIA'}},
+  USD:{name:'Bank transfer (ACH / wire)',depTiming:'ACH 1–3 business days · wire same day',wdTiming:'ACH 1–3 business days · wire same business day',
+       deposit:{'Beneficiary':'Halley Custody Inc.','Bank':'Evolve Bank & Trust','Routing (ACH & wire)':'084106768','Account number':'9800123456','Account type':'Checking','Bank address':'6070 Poplar Ave, Memphis, TN 38119'}},
+  EUR:{name:'SEPA transfer',depTiming:'SEPA Instant in seconds, otherwise next business day',wdTiming:'SEPA Instant in seconds, otherwise next business day',
+       deposit:{'Beneficiary':'Halley Custody B.V.','IBAN':'NL91 ABNA 0417 1643 00','BIC':'ABNANL2A','Bank':'ABN AMRO, Amsterdam'}}
+};
+// --- banking validators ---
+const digits=s=>(s||'').replace(/\D/g,'');
+function cbuValid(v){ v=digits(v); if(v.length!==22) return false; const w1=[7,1,3,9,7,1,3], w2=[3,9,7,1,3,9,7,1,3,9,7,1,3]; const b1=v.slice(0,8), b2=v.slice(8); const c1=(10-w1.reduce((a,w,i)=>a+w*+b1[i],0)%10)%10; const c2=(10-w2.reduce((a,w,i)=>a+w*+b2[i],0)%10)%10; return c1===+b1[7]&&c2===+b2[13]; }
+function cuitValid(v){ v=digits(v); if(v.length!==11) return false; const w=[5,4,3,2,7,6,5,4,3,2]; let c=11-(w.reduce((a,x,i)=>a+x*+v[i],0)%11); if(c===11) c=0; if(c===10) c=9; return c===+v[10]; }
+const aliasValid=v=>/^[a-zA-Z0-9.\-]{6,20}$/.test(v||'');
+function abaValid(v){ v=digits(v); if(v.length!==9) return false; const d=v.split('').map(Number); return (3*(d[0]+d[3]+d[6])+7*(d[1]+d[4]+d[7])+(d[2]+d[5]+d[8]))%10===0; }
+function ibanValid(v){ v=(v||'').replace(/\s+/g,'').toUpperCase(); if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)) return false; const r=v.slice(4)+v.slice(0,4); let rem=0; for(const ch of r){ const n=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55); for(const dd of n) rem=(rem*10+ +dd)%97; } return rem===1; }
+const bicValid=v=>/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test((v||'').toUpperCase());
+const fmtIban=v=>(v||'').replace(/\s+/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();
+const fmtCuit=v=>{const d=digits(v).slice(0,11); return d.length>10?d.slice(0,2)+'-'+d.slice(2,10)+'-'+d.slice(10):d.length>2?d.slice(0,2)+'-'+d.slice(2):d;};
+const ABA_BANKS={'021000021':'JPMorgan Chase','026009593':'Bank of America','121000248':'Wells Fargo','031101279':'The Bancorp Bank','084106768':'Evolve Bank & Trust','011401533':'Citizens Bank','322271627':'Chase (CA)'};
+const CBU_BANKS={'000':'Banco Central','007':'Banco de Galicia','011':'Banco de la Nación Argentina','014':'Banco de la Provincia de Buenos Aires','017':'BBVA Argentina','072':'Banco Santander Argentina','191':'Banco Credicoop','285':'Banco Macro','000000031':'Mercado Pago (CVU)'};
+const IBAN_COUNTRIES={DE:'Germany',ES:'Spain',FR:'France',IT:'Italy',NL:'Netherlands',PT:'Portugal',BE:'Belgium',AT:'Austria',IE:'Ireland'};
+const ACCENTS=[{id:'orange',color:'#ff5c1a',ink:'#0b0c0f'},{id:'blue',color:'#3b7cff',ink:'#ffffff'},{id:'green',color:'#22c55e',ink:'#0b0c0f'},{id:'violet',color:'#8b5cf6',ink:'#ffffff'},{id:'gold',color:'#f5b90b',ink:'#0b0c0f'}];
+const fmt = (n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtBal = n=>n>=1000?fmt(n,1):fmt(n,n<10?4:2);
+const short = a=>a.slice(0,6)+'…'+a.slice(-4);
+const initials = n=>n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'A';
+function hash(str){ let h=2166136261; for(const c of str) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0; return h; }
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', HEX='0123456789abcdef';
+function genAddr(net,seed){ let h=hash(net+'|'+seed); const next=()=>{h=(h^(h<<13))>>>0;h=(h^(h>>>17))>>>0;h=(h^(h<<5))>>>0;return h;}; if(net==='tron') return 'T'+Array.from({length:33},()=>B58[next()%58]).join(''); if(net==='sol') return Array.from({length:44},()=>B58[next()%58]).join(''); return '0x'+Array.from({length:40},()=>HEX[next()%16]).join(''); }
+function qrCells(seedStr){ let h=hash(seedStr); const out=[]; for(let y=0;y<21;y++)for(let x=0;x<21;x++){ const inF=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13); let on; if(inF){const lx=x<7?x:x-14,ly=y<7?y:y-14; on=lx===0||lx===6||ly===0||ly===6||(lx>=2&&lx<=4&&ly>=2&&ly<=4);} else {h=(h^(h<<13))>>>0;h=(h^(h>>>17))>>>0;h=(h^(h<<5))>>>0;on=(h&3)===0||(h&7)===5;} out.push(on?'#0b0c0f':'#fff'); } return out; }
+const genRecovery=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out=[];for(let g=0;g<4;g++){let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];out.push(s);}return out.join('-');};
+const seedAccounts=[
+  {id:1,name:'Main',kind:'Main account',bal:{USDT:3200,TRX:12480.5,SOL:24.8,BNB:3.1},fiat:{USD:1250,EUR:340,ARS:185000}},
+  {id:2,name:'Savings',kind:'Sub-account',bal:{USDT:5000,TRX:0,SOL:6,BNB:0},fiat:{USD:400,EUR:0,ARS:0}}
+];
+class Component extends DCLogic {
+  state = { screen:'home', theme:null, accent:'orange', currency:'USD', hide:false, accounts:seedAccounts, activeId:1, accountsOpen:false, renamingId:null, renameText:'', settingsName:null,
+    tab:'tokens', toast:'', pw:'', pw2:'', pwErr:'', otp:'', otpErr:'', otpPurpose:'2fa', twofa:null, twofaStep:'choose', authMethod:'password', loginMode:'password', recoveryCode:'', recSaved:false, recoveryFrom:'signup', recoverInput:'', recoverErr:'', recovering:false, pickOpen:null,
+    addMode:'create', addName:'', addSecret:'',
+    sendSym:'USDT', sendNet:'tron', sendTo:'', sendAmt:'', sendErr:'', sendToBad:false, sendAmtBad:false, sendNonce:1,
+    recvSym:'USDT', recvNet:'tron', swapAmt:'', swapFromSym:'USDT', swapToSym:'USD', sent:[], swapped:false,
+    cashMode:'deposit', cashCur:'USD', cashAmt:'', cashErr:'', done:null, bank:{arsType:'cbu',cbu:'',alias:'',cuit:'',usType:'ach',routing:'',account:'',acctType:'checking',bankName:'',iban:'',bic:'',holder:''}, bankErr:{}, saveBene:true, depositRef:'', sort:'value', hidden:{}, txSel:null, assetSym:'USDT' };
+  componentDidMount(){ if(this.props.startScreen&&this.props.startScreen!=='home') this.setState({screen:this.props.startScreen}); }
+  nav = e => { const to=e.currentTarget.dataset.to; const s0=this.state; this.setState({screen:to,accountsOpen:false,pickOpen:null,pw:'',pw2:'',pwErr:'',otp:'',otpErr:'',recoverErr:'',sendErr:'',sendToBad:false,sendAmtBad:false,cashErr:'', ...(to==='setpw'&&s0.screen!=='recover'?{recovering:false}:{}), ...(to==='home'?{tab:'tokens',txSel:null}:{}), ...(to==='twofa'?{twofaStep:'choose'}:{}), ...(to==='addAccount'?{addMode:'create',addName:'',addSecret:''}:{})}); };
+  setBank(patch,k){ const be={...this.state.bankErr}; if(k) delete be[k]; this.setState({bank:{...this.state.bank,...patch},bankErr:be}); }
+  flash(t){ this.setState({toast:t}); clearTimeout(this._ct); this._ct=setTimeout(()=>this.setState({toast:''}),1400); }
+  acct(){ return this.state.accounts.find(a=>a.id===this.state.activeId)||this.state.accounts[0]; }
+  updAcct(fn){ this.setState({accounts:this.state.accounts.map(a=>a.id===this.state.activeId?fn(a):a)}); }
+  renderVals(){
+    const s=this.state, p=this.props, theme=s.theme??p.theme??'dark', sc=s.screen;
+    const A=this.acct(); const ACC=ACCENTS.find(a=>a.id===s.accent)||ACCENTS[0];
+    const CUR=FIAT.find(f=>f.code===s.currency); const hide=s.hide;
+    const money=(usdV)=>hide?'••••':(CUR.symbol+fmt(usdV/CUR.rate,CUR.code==='ARS'?0:2)+(CUR.code==='ARS'?' ARS':''));
+    const fmtFiat=(f,n)=>hide?'••••':(f.symbol+fmt(n,f.code==='ARS'?0:2)+(f.code==='ARS'?' ARS':''));
+    const acctTotalUsd=(a)=>ASSETS.reduce((x,t)=>x+(a.bal[t.sym]||0)*t.price,0)+FIAT.reduce((x,f)=>x+(a.fiat[f.code]||0)*f.rate,0);
+    const allTokens=ASSETS.map(t=>{const b=A.bal[t.sym]||0;return {...t,balRaw:b,bal:hide?'••••':fmtBal(b),fiat:money(b*t.price),fiatRaw:b*t.price,priceStr:'$'+(t.price<1?t.price.toFixed(3):fmt(t.price)),chg:(t.chg>0?'+':'')+t.chg.toFixed(1)+'%',chgColor:t.chg>0?'var(--up)':t.chg<0?'var(--down)':'var(--mute)'};});
+    const cryptoTotal=allTokens.reduce((a,t)=>a+t.fiatRaw,0)||1;
+    const wChg=allTokens.reduce((a,t)=>a+t.fiatRaw*parseFloat(t.chg),0)/cryptoTotal;
+    const sortFn=s.sort==='value'?(a,b)=>b.fiatRaw-a.fiatRaw:s.sort==='valueAsc'?(a,b)=>a.fiatRaw-b.fiatRaw:null;
+    let tokens=allTokens.filter(t=>!s.hidden[t.sym]); if(sortFn) tokens=[...tokens].sort(sortFn);
+    const hiddenCount=Object.values(s.hidden).filter(Boolean).length;
+    const act=[...s.sent.filter(x=>x.acct===A.id),...(A.id===1?BASE_ACT:[])].map(a=>({...a,when:fmtWhen(a.ts||Date.now()),amtColor:a.dir>0?'var(--up)':'var(--fg)',iconColor:a.dir>0?'var(--up)':'var(--fg)',statusColor:a.status==='Failed'?'var(--down)':a.status==='Pending'?'var(--warn)':'var(--mute)'}));
+    const T=s.txSel||act[0]||{}; const txNet=T.net?NETS[T.net]:null; const txFrom=T.from==='oneTime'?genAddr(T.net,'hist:'+(T.ts||0)):T.from==='deposit'?genAddr(T.net,'deposit:'+A.id):T.from; const txTo=T.to==='deposit'?genAddr(T.net,'deposit:'+A.id):T.to;
+    const AS=allTokens.find(t=>t.sym===s.assetSym)||allTokens[0]; const mk=MARKET[AS.sym]||{}; const sparkPts=(()=>{let v=AS.price*(1-(mk.chg7||0)/100);let hh=hash('spark'+AS.sym);const pts=[];const n=28;const vals=[];for(let i=0;i<n;i++){hh=(hh^(hh<<13))>>>0;hh=(hh^(hh>>>17))>>>0;hh=(hh^(hh<<5))>>>0;const noise=((hh%1000)/1000-0.5)*0.02*AS.price;v=v+(AS.price-v)/(n-i)+noise;vals.push(i===n-1?AS.price:v);}const mn=Math.min(...vals),mx=Math.max(...vals)||1;return vals.map((y,i)=>((i/(n-1))*300).toFixed(1)+','+(66-((y-mn)/((mx-mn)||1))*62).toFixed(1)).join(' ');})();
+    const seg=(on)=>on?{bg:'var(--fg)',fg:'var(--bg)'}:{bg:'transparent',fg:'var(--mute)'};
+    // send
+    const st=tokens.find(t=>t.sym===s.sendSym)||tokens[0]; const sendNetId=st.chains.includes(s.sendNet)?s.sendNet:st.chains[0]; const SN=NETS[sendNetId];
+    const amt=parseFloat(s.sendAmt)||0;
+    const fromAddr=genAddr(sendNetId,A.id+':'+s.sendNonce);
+    // receive
+    const rt=tokens.find(t=>t.sym===s.recvSym)||tokens[0]; const recvNetId=rt.chains.includes(s.recvNet)?s.recvNet:rt.chains[0]; const RN=NETS[recvNetId];
+    const recvAddr=genAddr(recvNetId,'deposit:'+A.id);
+    // swap
+    const fiatItems=FIAT.map(f=>{const b=A.fiat[f.code]||0;return {sym:f.code,name:f.name,symbol:f.symbol,flag:f.flag,price:f.rate,balRaw:b,bal:hide?'••••':fmt(b,f.code==='ARS'?0:2),isFiat:true,isCrypto:false,logo:''};});
+    const swapList=[...tokens.map(t=>({...t,isFiat:false,isCrypto:true})),...fiatItems];
+    const sf=swapList.find(t=>t.sym===s.swapFromSym)||swapList[0]; const stt=swapList.find(t=>t.sym===s.swapToSym&&t.sym!==sf.sym)||swapList.find(t=>t.sym!==sf.sym);
+    const SPREAD=0.99; const swAmt=parseFloat(s.swapAmt)||0, rate=sf.price/stt.price*SPREAD, out=swAmt*rate;
+    const fmtOut=(t,n)=>t.isFiat?fmt(n,t.sym==='ARS'?0:2):fmtBal(n);
+    const swapDisabled=!(swAmt>0&&swAmt<=sf.balRaw);
+    // cash
+    const cur=FIAT.find(f=>f.code===s.cashCur); const cAmt=parseFloat(s.cashAmt)||0; const isDep=s.cashMode==='deposit'; const cBal=A.fiat[cur.code]||0;
+    const RAIL=RAILS[cur.code]; const B=s.bank; const BE=s.bankErr; const bk=(k,tf)=>e=>this.setBank({[k]:tf(e.target.value)},k); const bd=k=>BE[k]?'var(--down)':'var(--line)';
+    const isUnlock=sc==='unlock';
+    const inApp=['home','addAccount','send','confirm','done','receive','swap','cash','settings','twofa','tx','asset','manage','cashDeposit','cashConfirm'].includes(sc);
+    const words=s.addSecret.trim().split(/\s+/).filter(Boolean); const isKey=/^(0x)?[0-9a-fA-F]{64}$/.test(s.addSecret.trim());
+    const addOk=s.addMode==='create'||(s.addMode==='phrase'&&(words.length===12||words.length===24))||(s.addMode==='key'&&isKey);
+    const otpOk=/^\d{6}$/.test(s.otp);
+    return {
+      theme, accColor:ACC.color, accInk:ACC.ink, inApp, isOnboard:sc==='onboard', isUnlock, isOtp:sc==='otp', isHome:sc==='home', isAddAccount:sc==='addAccount', isSend:sc==='send', isConfirm:sc==='confirm', isDone:sc==='done', isReceive:sc==='receive', isSwap:sc==='swap', isCash:sc==='cash', isSettings:sc==='settings', isTwofa:sc==='twofa', isTx:sc==='tx', isAsset:sc==='asset', isManage:sc==='manage', isCashDeposit:sc==='cashDeposit', isCashConfirm:sc==='cashConfirm',
+      nav:this.nav, toast:!!s.toast, toastText:s.toast,
+      acct:{name:A.name,initials:initials(A.name)}, accountCount:s.accounts.length+' accounts',
+      curCode:CUR.code, totalFiat:money(acctTotalUsd(A)), totalChg:hide?'':(wChg>0?'+':'')+wChg.toFixed(2)+'%', totalChgColor:wChg>=0?'var(--up)':'var(--down)',
+      eyeGlyph:hide?'◌':'◉', toggleHide:()=>this.setState({hide:!hide}), hideBg:hide?'var(--acc)':'var(--line)', hideKnob:hide?'20px':'2px',
+      tokens, activity:act, tabTokens:s.tab==='tokens', tabActivity:s.tab==='activity',
+      tabTokensLine:s.tab==='tokens'?'var(--acc)':'transparent', tabTokensColor:s.tab==='tokens'?'var(--fg)':'var(--mute)',
+      tabActLine:s.tab==='activity'?'var(--acc)':'transparent', tabActColor:s.tab==='activity'?'var(--fg)':'var(--mute)',
+      setTab:e=>this.setState({tab:e.currentTarget.dataset.tab}),
+      // sort / manage
+      sortLabel:s.sort==='value'?'Value ↓':s.sort==='valueAsc'?'Value ↑':'Default order', cycleSort:()=>this.setState({sort:s.sort==='value'?'valueAsc':s.sort==='valueAsc'?'default':'value'}),
+      sortOptions:[{id:'value',label:'High → low'},{id:'valueAsc',label:'Low → high'},{id:'default',label:'Default'}].map(o=>({...o,...seg(o.id===s.sort)})), setSort:e=>this.setState({sort:e.currentTarget.dataset.sort}),
+      hiddenCountLabel:hiddenCount?' · '+hiddenCount+' hidden':'', hasFiats:FIAT.some(f=>!s.hidden[f.code]), manageSummary:hiddenCount?hiddenCount+' hidden':'All shown',
+      manageCrypto:allTokens.map(t=>({...t,swBg:s.hidden[t.sym]?'var(--line)':'var(--acc)',swKnob:s.hidden[t.sym]?'2px':'20px'})),
+      manageFiat:FIAT.map(f=>({...f,swBg:s.hidden[f.code]?'var(--line)':'var(--acc)',swKnob:s.hidden[f.code]?'2px':'20px'})),
+      toggleAsset:e=>{const k=e.currentTarget.dataset.sym; this.setState({hidden:{...s.hidden,[k]:!s.hidden[k]}});},
+      // asset detail
+      openAsset:e=>this.setState({screen:'asset',assetSym:e.currentTarget.dataset.sym}),
+      asset:{...AS,priceFull:'$'+(AS.price<1?AS.price.toFixed(4):fmt(AS.price)),spark:sparkPts,share:hide?'••••':((AS.fiatRaw/(acctTotalUsd(A)||1))*100).toFixed(1)+'%',range:mk.range||'—',chg7:((mk.chg7||0)>0?'+':'')+(mk.chg7||0).toFixed(1)+'%',chg7Color:(mk.chg7||0)>0?'var(--up)':(mk.chg7||0)<0?'var(--down)':'var(--mute)',mcap:mk.mcap||'—',nets:AS.chains.map(c=>NETS[c].name).join(' · ')},
+      assetSend:()=>this.setState({screen:'send',sendSym:AS.sym,sendNet:AS.chains[0]}), assetReceive:()=>this.setState({screen:'receive',recvSym:AS.sym,recvNet:AS.chains[0]}), assetSwap:()=>this.setState({screen:'swap',swapFromSym:AS.sym,swapToSym:AS.sym==='USDT'?'USD':'USDT'}),
+      // tx detail
+      openTx:e=>this.setState({screen:'tx',txSel:act[+e.currentTarget.dataset.i]}), backToActivity:()=>this.setState({screen:'home',tab:'activity'}),
+      tx:{...T,whenFull:fmtWhenFull(T.ts||Date.now()),hasNet:!!txNet,netLabel:txNet?txNet.name+' · '+txNet.std:'',hasTo:!!txTo,toLabel:T.dir<0?'Sent to':'Deposited to',to:txTo||'',hasFrom:!!txFrom,fromLabel:T.from==='oneTime'?'Sent from (one-time address)':'From',from:txFrom||'',hasMethod:!!T.method,method:T.method||'',hasRate:!!T.rate,rate:T.rate||'',hasTxid:!!T.txid,noTxid:!T.txid,txid:T.txid||'',explorer:txNet&&T.txid?EXPLORER[T.net].url+T.txid:'#',explorerName:txNet?EXPLORER[T.net].name:'',hasRef:!!T.ref,ref:T.ref||'',footnote:T.rate?'Settled instantly inside Halley — no on-chain transaction.':T.method?'Processed through Halley\u2019s payment partner.':'Internal ledger entry.'},
+      // accounts
+      accountsOpen:s.accountsOpen, openAccounts:()=>this.setState({accountsOpen:true}), closeAccounts:()=>this.setState({accountsOpen:false,renamingId:null}),
+      openAccountsFromSettings:()=>this.setState({screen:'home',accountsOpen:true}),
+      accounts:s.accounts.map(a=>({id:a.id,name:a.name,kind:a.kind,initials:initials(a.name),total:money(acctTotalUsd(a)),active:a.id===s.activeId,bg:a.id===s.activeId?'var(--panel)':'transparent',renaming:s.renamingId===a.id,notRenaming:s.renamingId!==a.id})),
+      switchAccount:e=>this.setState({activeId:+e.currentTarget.dataset.id,accountsOpen:false,settingsName:null}),
+      startRename:e=>{const id=+e.currentTarget.dataset.id; this.setState({renamingId:id,renameText:s.accounts.find(a=>a.id===id).name});},
+      renameText:s.renameText, onRename:e=>this.setState({renameText:e.target.value}),
+      saveRename:()=>{ if(s.renamingId==null) return; const n=s.renameText.trim(); this.setState({accounts:n?s.accounts.map(a=>a.id===s.renamingId?{...a,name:n}:a):s.accounts,renamingId:null}); },
+      renameKey:e=>{ if(e.key==='Enter') e.currentTarget.blur(); if(e.key==='Escape') this.setState({renamingId:null}); },
+      settingsName:s.settingsName??A.name, onSettingsName:e=>this.setState({settingsName:e.target.value}),
+      saveSettingsName:()=>{ const n=(s.settingsName??'').trim(); if(n&&n!==A.name){ this.updAcct(a=>({...a,name:n})); this.flash('Renamed'); } this.setState({settingsName:null}); },
+      settingsNameKey:e=>{ if(e.key==='Enter') e.currentTarget.blur(); },
+      // add account / import funds
+      addModes:[{id:'create',name:'New sub-account',sub:'An empty account under your login, for budgeting or separating funds.'},{id:'phrase',name:'Import a wallet (recovery phrase)',sub:'Sweeps all coins from that wallet into Halley custody.'},{id:'key',name:'Import a private key',sub:'Sweeps one address into Halley custody.'}].map(m=>({...m,border:m.id===s.addMode?'var(--acc)':'var(--line)',dot:m.id===s.addMode?'var(--acc)':'var(--line)',dotFill:m.id===s.addMode?'var(--acc)':'transparent'})),
+      setAddMode:e=>this.setState({addMode:e.currentTarget.dataset.mode,addSecret:''}),
+      addName:s.addName, onAddName:e=>this.setState({addName:e.target.value}), addNamePh:s.addMode==='create'?'Account '+(s.accounts.length+1):'Imported wallet',
+      addNeedsPhrase:s.addMode==='phrase', addNeedsKey:s.addMode==='key', addSecret:s.addSecret, onAddSecret:e=>this.setState({addSecret:e.target.value}),
+      addHint:s.addMode==='phrase'&&s.addSecret?words.length+' of 12 words'+(addOk?' ✓ — ready to sweep':''):s.addMode==='key'&&s.addSecret?(isKey?'Valid key ✓':'Key should be 64 hex characters'):'', addHintColor:addOk?'var(--up)':'var(--mute)',
+      addDisabled:!addOk, addBtnOpacity:addOk?1:.4, addCta:s.addMode==='create'?'Create account':'Import into Halley',
+      doAdd:()=>{ const id=Math.max(...s.accounts.map(a=>a.id))+1; const name=s.addName.trim()||(s.addMode==='create'?'Account '+(s.accounts.length+1):'Imported wallet'); const h=hash(s.addSecret); const found=s.addMode==='create'?{USDT:0,TRX:0,SOL:0,BNB:0}:s.addMode==='key'?(s.addSecret.trim().startsWith('0x')?{USDT:+(h%900).toFixed(0),TRX:0,SOL:0,BNB:+((h%50)/10).toFixed(2)}:{USDT:+(h%900).toFixed(0),TRX:+(h%9000).toFixed(0),SOL:0,BNB:0}):{USDT:+(h%1500).toFixed(0),TRX:+(h%9000).toFixed(0),SOL:+((h%400)/10).toFixed(2),BNB:+((h%30)/10).toFixed(2)}; const acc={id,name,kind:s.addMode==='create'?'Sub-account':'Imported · in custody',bal:found,fiat:{USD:0,EUR:0,ARS:0}}; const swept=ASSETS.filter(t=>found[t.sym]>0).map(t=>fmtBal(found[t.sym])+' '+t.sym).join(', '); const ev=s.addMode==='create'?[]:[{acct:id,icon:'↓',title:'Imported wallet swept',sub:swept||'No balances found',amt:swept?'+'+money(ASSETS.reduce((x,t)=>x+found[t.sym]*t.price,0)):'',dir:1,status:'Done',ts:Date.now(),method:'Swept into custody'}]; this.setState({accounts:[...s.accounts,acc],activeId:id,screen:'home',tab:s.addMode==='create'?'tokens':'activity',sent:[...ev,...s.sent]}); this.flash(s.addMode==='create'?'Created '+name:'Swept into '+name); },
+      // auth
+      isSignup:sc==='signup', isSetpw:sc==='setpw', isTgLink:sc==='tglink', isRecovery:sc==='recovery', isRecover:sc==='recover',
+      authIsPassword:s.authMethod==='password', authIsTelegram:s.authMethod==='telegram', authMethodLabel:s.authMethod==='telegram'?'Telegram':'password', authMethodLabelCap:s.authMethod==='telegram'?'Telegram':'Password',
+      pw:s.pw, pw2:s.pw2, pwErr:s.pwErr, pwBorder:s.pwErr?'var(--down)':'var(--line)', onPw:e=>this.setState({pw:e.target.value,pwErr:''}), onPw2:e=>this.setState({pw2:e.target.value,pwErr:''}),
+      setpwBack:s.recovering?'recover':'signup', setpwKicker:s.recovering?'Recover access · new password':'Create account · 2 of 2', setpwTitle:s.recovering?'Set a new password':'Choose a password',
+      createWithPassword:()=>this.createWithPassword(), pwKey:e=>{ if(e.key==='Enter'){ if(sc==='setpw') this.createWithPassword(); else this.unlock(); } },
+      startTgSignup:()=>this.setState({screen:'tglink',otp:'',otpErr:''}), linkCode:'HX7-42KQ',
+      finishTgSignup:()=>{ if(!otpOk) return this.setState({otpErr:'Enter the 6-digit code from the bot'}); this.setState({authMethod:'telegram',recoveryCode:genRecovery(),recSaved:false,recoveryFrom:'signup',screen:'recovery',otp:''}); }, tgSignupKey:e=>{ if(e.key==='Enter') this.renderVals().finishTgSignup(); },
+      recoveryCode:s.recoveryCode||'----', recoveryFromSettings:s.recoveryFrom==='settings', recoveryNotFromSettings:s.recoveryFrom!=='settings', recoveryKicker:s.recoveryFrom==='settings'?'Security':'Almost done',
+      recSaved:s.recSaved, recNotSaved:!s.recSaved, recBtnOpacity:s.recSaved?1:.4, toggleRecSaved:()=>this.setState({recSaved:!s.recSaved}),
+      copyRecovery:()=>{ try{navigator.clipboard&&navigator.clipboard.writeText(s.recoveryCode);}catch(_){} this.flash('Recovery code copied'); },
+      finishSignup:()=>{ this.setState({screen:'home',tab:'tokens',pw:'',pw2:'',recovering:false}); this.flash(s.recovering?'Access restored':'Welcome to Halley'); },
+      openRecoveryFromSettings:()=>this.setState({screen:'recovery',recoveryFrom:'settings',recoveryCode:s.recoveryCode||genRecovery()}),
+      regenRecovery:()=>{ this.setState({recoveryCode:genRecovery()}); this.flash('New code issued'); },
+      changePassword:()=>this.setState({screen:'setpw',recovering:true,pw:'',pw2:'',pwErr:''}),
+      loginIsPassword:s.loginMode==='password', loginIsTelegram:s.loginMode==='telegram', setLoginMode:e=>this.setState({loginMode:e.currentTarget.dataset.mode,pwErr:''}),
+      lmPwBg:seg(s.loginMode==='password').bg, lmPwFg:seg(s.loginMode==='password').fg, lmTgBg:seg(s.loginMode==='telegram').bg, lmTgFg:seg(s.loginMode==='telegram').fg,
+      sendTgLogin:()=>{ this.setState({screen:'otp',otpPurpose:'tglogin',otp:'',otpErr:''}); this.flash('Code sent to Telegram'); },
+      recoverInput:s.recoverInput, onRecoverInput:e=>this.setState({recoverInput:e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,''),recoverErr:''}), recoverErr:s.recoverErr, recoverBorder:s.recoverErr?'var(--down)':'var(--line)',
+      doRecover:()=>this.doRecover(), recoverKey:e=>{ if(e.key==='Enter') this.doRecover(); },
+      unlock:()=>this.unlock(),
+      // otp / 2fa
+      otp:s.otp, otpErr:s.otpErr, otpBorder:s.otpErr?'var(--down)':'var(--line)', onOtp:e=>this.setState({otp:e.target.value.replace(/\D/g,'').slice(0,6),otpErr:''}),
+      otpKicker:s.otpPurpose==='tglogin'?'Log in with Telegram':'Two-factor check',
+      otpPrompt:(s.otpPurpose==='tglogin'||s.twofa==='telegram')?'We sent a 6-digit code to your Telegram from @HalleyAuthBot.':'Open your authenticator app and enter the 6-digit code for Halley.',
+      otpIsTelegram:s.otpPurpose==='tglogin'||s.twofa==='telegram', resendOtp:()=>this.flash('Code sent to Telegram'),
+      verifyOtp:()=>this.verifyOtp(), otpKey:e=>{ if(e.key==='Enter') this.verifyOtp(); },
+      twofaEnabled:!!s.twofa, twofaChoose:!s.twofa&&s.twofaStep==='choose', twofaSetupApp:!s.twofa&&s.twofaStep==='app', twofaSetupTelegram:!s.twofa&&s.twofaStep==='telegram',
+      twofaStatus:s.twofa?'On':'Off', twofaColor:s.twofa?'var(--up)':'var(--mute)', twofaMethodLabel:s.twofa==='telegram'?'Telegram':'Authenticator app',
+      pickTwofa:e=>this.setState({twofaStep:e.currentTarget.dataset.method,otp:'',otpErr:''}),
+      totpQr:qrCells('otpauth://totp/Halley:'+A.name), copySecret:()=>this.flash('Key copied'), copyLinkCode:()=>this.flash('Link code copied'),
+      enableTwofa:()=>{ if(!otpOk) return this.setState({otpErr:'Enter the 6-digit code'}); this.setState({twofa:s.twofaStep,otp:'',screen:'settings'}); this.flash('Two-factor is on'); },
+      disableTwofa:()=>{ this.setState({twofa:null,twofaStep:'choose',screen:'settings'}); this.flash('Two-factor is off'); },
+      // send
+      sendAssets:tokens.map(t=>({sym:t.sym,logo:t.logo,...seg(t.sym===st.sym)})), setSendSym:e=>this.setState({sendSym:e.currentTarget.dataset.sym,sendErr:'',sendToBad:false}),
+      sendNets:st.chains.map(id=>NETS[id]).map(n=>({id:n.id,name:n.name,logo:n.logo,...seg(n.id===sendNetId)})), sendNetCount:st.chains.length, setSendNet:e=>this.setState({sendNet:e.currentTarget.dataset.net,sendErr:'',sendToBad:false}),
+      sendTok:st, sendNetName:SN.name+' · '+SN.std, sendTo:s.sendTo, sendAmt:s.sendAmt, sendErr:s.sendErr, sendToBorder:s.sendToBad?'var(--down)':'var(--line)', sendAmtBorder:s.sendAmtBad?'var(--down)':'var(--line)', addrPlaceholder:SN.ph, speed:SN.speed, fromAddr,
+      sendFiat:money(amt*st.price),
+      onSendTo:e=>this.setState({sendTo:e.target.value,sendErr:'',sendToBad:false}), onSendAmt:e=>this.setState({sendAmt:e.target.value.replace(/[^0-9.]/g,''),sendErr:'',sendAmtBad:false}),
+      setMax:()=>this.setState({sendAmt:String(st.balRaw),sendAmtBad:false,sendErr:''}),
+      reviewSend:()=>{ const to=s.sendTo.trim(); const ok=sendNetId==='tron'?/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(to):sendNetId==='sol'?/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to):/^0x[0-9a-fA-F]{40}$/.test(to); if(!ok) return this.setState({sendErr:'That doesn\u2019t look like a '+SN.name+' address',sendToBad:true}); if(!(amt>0)) return this.setState({sendErr:'Enter an amount',sendAmtBad:true}); if(amt>st.balRaw) return this.setState({sendErr:'Not enough '+st.sym,sendAmtBad:true}); this.setState({screen:'confirm'}); },
+      confirmSend:()=>{ this.updAcct(a=>({...a,bal:{...a.bal,[st.sym]:Math.max(0,a.bal[st.sym]-amt)}})); this.setState({screen:'done',sendNonce:s.sendNonce+1,done:{title:'Sent',sub:s.sendAmt+' '+st.sym+' is on its way via '+SN.name+'. Usually arrives in '+SN.speed+'.',addr:fromAddr},sent:[{acct:A.id,icon:'↑',title:'Sent '+st.sym,sub:SN.name+' · to '+short(s.sendTo.trim()),amt:'−'+s.sendAmt+' '+st.sym,dir:-1,status:'Pending',ts:Date.now(),net:sendNetId,to:s.sendTo.trim(),from:fromAddr,txid:fakeTx(sendNetId,fromAddr)},...s.sent]}); },
+      doneTitle:s.done?s.done.title:'', doneSub:s.done?s.done.sub:'', doneAddr:s.done?s.done.addr||'':'',
+      goHomeActivity:()=>this.setState({screen:'home',tab:'activity',sendTo:'',sendAmt:'',cashAmt:''}),
+      // receive
+      recvAssets:tokens.map(t=>({sym:t.sym,logo:t.logo,...seg(t.sym===rt.sym)})), setRecvSym:e=>this.setState({recvSym:e.currentTarget.dataset.sym}),
+      recvNets:rt.chains.map(id=>NETS[id]).map(n=>({id:n.id,name:n.name,logo:n.logo,...seg(n.id===recvNetId)})), recvNetCount:rt.chains.length, setRecvNet:e=>this.setState({recvNet:e.currentTarget.dataset.net}),
+      qr:qrCells(recvAddr), recvAddr, recvNote:'Send only '+rt.sym+' on '+RN.name+' ('+RN.std+') to this address. It credits your '+A.name+' balance after 1 confirmation.',
+      copyRecv:()=>{ try{navigator.clipboard&&navigator.clipboard.writeText(recvAddr);}catch(_){} this.flash('Address copied'); },
+      // swap
+      swapFrom:sf, swapTo:stt, swapAmt:s.swapAmt, onSwapAmt:e=>this.setState({swapAmt:e.target.value.replace(/[^0-9.]/g,''),swapped:false}),
+      swapOut:swAmt>0?fmtOut(stt,out):'0.00', swapOutColor:swAmt>0?'var(--fg)':'var(--mute)',
+      swapRate:'1 '+sf.sym+' = '+fmtOut(stt,rate)+' '+stt.sym,
+      pickOpen:!!s.pickOpen, pickTitle:s.pickOpen==='from'?'You pay':'You receive', openPickFrom:()=>this.setState({pickOpen:'from'}), openPickTo:()=>this.setState({pickOpen:'to'}), closePick:()=>this.setState({pickOpen:null}),
+      pickCrypto:swapList.filter(t=>t.isCrypto).map(t=>({...t,bg:(s.pickOpen==='from'?sf:stt).sym===t.sym?'var(--panel)':'transparent'})),
+      pickFiat:swapList.filter(t=>t.isFiat).map(t=>({...t,bg:(s.pickOpen==='from'?sf:stt).sym===t.sym?'var(--panel)':'transparent'})),
+      pickAsset:e=>{ const sym=e.currentTarget.dataset.sym; if(s.pickOpen==='from'){ this.setState({swapFromSym:sym,swapToSym:stt.sym===sym?sf.sym:stt.sym,pickOpen:null,swapAmt:'',swapped:false}); } else { this.setState({swapToSym:sym,swapFromSym:sf.sym===sym?stt.sym:sf.sym,pickOpen:null,swapped:false}); } },
+      flipSwap:()=>this.setState({swapFromSym:stt.sym,swapToSym:sf.sym,swapAmt:'',swapped:false}),
+      swapDisabled, swapBtnOpacity:swapDisabled?.4:1, swapCta:s.swapped?'Swapped ✓':swAmt>sf.balRaw?'Not enough '+sf.sym:(sf.isFiat&&!stt.isFiat?'Buy '+stt.sym:!sf.isFiat&&stt.isFiat?'Sell '+sf.sym+' for '+stt.sym:'Swap'),
+      doSwap:()=>{ this.updAcct(a=>{const n={...a,bal:{...a.bal},fiat:{...a.fiat}}; if(sf.isFiat) n.fiat[sf.sym]=(n.fiat[sf.sym]||0)-swAmt; else n.bal[sf.sym]=(n.bal[sf.sym]||0)-swAmt; if(stt.isFiat) n.fiat[stt.sym]=(n.fiat[stt.sym]||0)+out; else n.bal[stt.sym]=(n.bal[stt.sym]||0)+out; return n;}); this.setState({swapped:true,swapAmt:'',sent:[{acct:A.id,icon:'⇄',title:(sf.isFiat?'Bought ':stt.isFiat?'Sold ':'Swapped ')+(sf.isFiat?stt.sym:sf.sym)+(sf.isFiat||stt.isFiat?'':' → '+stt.sym),sub:sf.isFiat||stt.isFiat?'Instant conversion · '+fmtOut(sf,swAmt)+' '+sf.sym:'Instant swap',amt:'+'+fmtOut(stt,out)+' '+stt.sym,dir:1,status:'Done',ts:Date.now(),rate:'1 '+sf.sym+' = '+fmtOut(stt,rate)+' '+stt.sym},...s.sent]}); this.flash('Done'); },
+      // cash
+      fiats:FIAT.filter(f=>!s.hidden[f.code]).map(f=>({...f,balStr:fmtFiat(f,A.fiat[f.code]||0),convStr:f.code===CUR.code?'':'≈ '+money((A.fiat[f.code]||0)*f.rate),border:f.code===s.cashCur?'var(--acc)':'var(--line)'})),
+      openCash:e=>this.setState({screen:'cash',cashCur:e.currentTarget.dataset.cur,cashErr:'',bankErr:{}}),
+      isDeposit:isDep, isWithdraw:!isDep, setCashMode:e=>this.setState({cashMode:e.currentTarget.dataset.mode,cashErr:'',cashAmt:'',bankErr:{}}),
+      depBg:seg(isDep).bg, depFg:seg(isDep).fg, wdBg:seg(!isDep).bg, wdFg:seg(!isDep).fg,
+      cashCur:cur, setCashCur:e=>this.setState({cashCur:e.currentTarget.dataset.cur,cashErr:'',bankErr:{}}),
+      curIsARS:cur.code==='ARS', curIsUSD:cur.code==='USD', curIsEUR:cur.code==='EUR',
+      cashAmt:s.cashAmt, cashAmtStr:cur.symbol+fmt(cAmt,cur.code==='ARS'?0:2)+' '+cur.code, onCashAmt:e=>this.setState({cashAmt:e.target.value.replace(/[^0-9.]/g,''),cashErr:''}), cashMax:()=>this.setState({cashAmt:String(cBal),cashErr:''}),
+      cashAmtBorder:s.cashErr?'var(--down)':'var(--line)',
+      cashHint:cAmt>0&&cur.code!==CUR.code?'≈ '+money(cAmt*cur.rate):(isDep?'Minimum '+cur.symbol+(cur.code==='ARS'?'1,000':'10'):'Available '+fmtFiat(cur,cBal)),
+      cashErr:s.cashErr, cashCta:isDep?'Get deposit details':'Review withdrawal',
+      railName:RAIL.name, railDepositTiming:RAIL.depTiming, railWithdrawTiming:RAIL.wdTiming,
+      // bank form fields
+      bkCbu:B.cbu, onBkCbu:bk('cbu',v=>digits(v).slice(0,22)), bkCbuBorder:bd('cbu'), bkCbuErr:BE.cbu||'', cbuCount:digits(B.cbu).length,
+      cbuBankHint:(()=>{const d=digits(B.cbu); if(d.length<3) return 'Bank or fintech is detected from the first digits'; if(d.startsWith('000000031')) return 'Mercado Pago (CVU)'; return CBU_BANKS[d.slice(0,3)]||(d.slice(0,3)==='000'?'Virtual account (CVU)':'Bank code '+d.slice(0,3));})(),
+      arsIsCbu:B.arsType==='cbu', arsIsAlias:B.arsType==='alias', setArsType:e=>this.setBank({arsType:e.currentTarget.dataset.t}), arsCbuBg:seg(B.arsType==='cbu').bg, arsCbuFg:seg(B.arsType==='cbu').fg, arsAliasBg:seg(B.arsType==='alias').bg, arsAliasFg:seg(B.arsType==='alias').fg,
+      bkAlias:B.alias, onBkAlias:bk('alias',v=>v.replace(/[^a-zA-Z0-9.\-]/g,'').slice(0,20)), bkAliasBorder:bd('alias'), bkAliasErr:BE.alias||'',
+      bkCuit:B.cuit, onBkCuit:bk('cuit',v=>fmtCuit(v)), bkCuitBorder:bd('cuit'), bkCuitErr:BE.cuit||'',
+      bkHolder:B.holder, onBkHolder:bk('holder',v=>v.slice(0,60)), bkHolderBorder:bd('holder'), bkHolderErr:BE.holder||'',
+      usIsAch:B.usType==='ach', usIsWire:B.usType==='wire', setUsType:e=>this.setBank({usType:e.currentTarget.dataset.t}), usAchBg:seg(B.usType==='ach').bg, usAchFg:seg(B.usType==='ach').fg, usWireBg:seg(B.usType==='wire').bg, usWireFg:seg(B.usType==='wire').fg,
+      usNote:B.usType==='ach'?'ACH withdrawals go to US bank accounts only. Same-day ACH where your bank supports it.':'Domestic wires only for now. Your bank may charge an incoming wire fee.',
+      bkRouting:B.routing, onBkRouting:bk('routing',v=>digits(v).slice(0,9)), bkRoutingBorder:bd('routing'), bkRoutingErr:BE.routing||'',
+      routingBankHint:digits(B.routing).length===9?(abaValid(B.routing)?(ABA_BANKS[B.routing]||'Routing number looks valid'):'Checksum doesn\u2019t match an ABA routing number'):'Found on your checks or bank app',
+      bkAccount:B.account, onBkAccount:bk('account',v=>digits(v).slice(0,17)), bkAccountBorder:bd('account'), bkAccountErr:BE.account||'',
+      setAcctType:e=>this.setBank({acctType:e.currentTarget.dataset.t}), chkBg:seg(B.acctType==='checking').bg, chkFg:seg(B.acctType==='checking').fg, savBg:seg(B.acctType==='savings').bg, savFg:seg(B.acctType==='savings').fg,
+      bkBankName:B.bankName, onBkBankName:bk('bankName',v=>v.slice(0,60)), bkBankNameBorder:bd('bankName'), bkBankNameErr:BE.bankName||'',
+      bkIban:B.iban, onBkIban:bk('iban',v=>fmtIban(v).slice(0,42)), bkIbanBorder:bd('iban'), bkIbanErr:BE.iban||'',
+      ibanCountryHint:(()=>{const c=(B.iban||'').replace(/\s/g,'').slice(0,2).toUpperCase(); if(c.length<2) return 'SEPA countries only'; return IBAN_COUNTRIES[c]?IBAN_COUNTRIES[c]+' · SEPA':c+' · check it\u2019s a SEPA country';})(),
+      bkBic:B.bic, onBkBic:bk('bic',v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11)), bkBicBorder:bd('bic'), bkBicErr:BE.bic||'',
+      saveBene:s.saveBene, toggleSaveBene:()=>this.setState({saveBene:!s.saveBene}),
+      // deposit details
+      goDepositDetails:()=>{ if(!(cAmt>0)) return this.setState({cashErr:'Enter an amount'}); const min=cur.code==='ARS'?1000:10; if(cAmt<min) return this.setState({cashErr:'Minimum deposit is '+cur.symbol+fmt(min,0)}); this.setState({screen:'cashDeposit',depositRef:s.depositRef||('HAL-'+A.id+'-'+String(hash(A.name+cur.code)).slice(0,6))}); },
+      depositFields:[...Object.entries(RAIL.deposit).map(([label,value])=>({label,value})),{label:'Reference / concepto',value:s.depositRef||'HAL-'+A.id+'-'+String(hash(A.name+cur.code)).slice(0,6)},{label:'Amount',value:cur.symbol+fmt(cAmt,cur.code==='ARS'?0:2)+' '+cur.code}],
+      copyField:e=>{ try{navigator.clipboard&&navigator.clipboard.writeText(e.currentTarget.dataset.val);}catch(_){} this.flash('Copied'); },
+      confirmDeposit:()=>{ const amtStr=cur.symbol+fmt(cAmt,cur.code==='ARS'?0:2)+' '+cur.code; const ref=s.depositRef; this.setState({screen:'done',done:{title:'Deposit pending',sub:'We\u2019ll credit '+amtStr+' to your '+cur.code+' balance as soon as the transfer arrives. Reference '+ref+'.'},sent:[{acct:A.id,icon:'↓',title:'Deposit '+cur.code,sub:RAIL.name,amt:'+'+amtStr,dir:1,status:'Pending',ts:Date.now(),method:RAIL.name,ref}, ...s.sent],depositRef:''}); },
+      // withdraw review / confirm
+      reviewWithdraw:()=>{ const errs={}; let cashErr=''; if(!(cAmt>0)) cashErr='Enter an amount'; else if(cAmt>cBal) cashErr='Not enough '+cur.code;
+        if(cur.code==='ARS'){ if(B.arsType==='cbu'){ if(digits(B.cbu).length!==22) errs.cbu='CBU/CVU must be exactly 22 digits'; else if(!cbuValid(B.cbu)) errs.cbu='Check digits don\u2019t match — re-check the number'; } else if(!aliasValid(B.alias)) errs.alias='Alias must be 6–20 letters, numbers, dots or hyphens'; if(!cuitValid(B.cuit)) errs.cuit='Enter a valid 11-digit CUIT/CUIL'; }
+        if(cur.code==='USD'){ if(!abaValid(B.routing)) errs.routing='Enter a valid 9-digit ABA routing number'; const al=digits(B.account).length; if(al<4||al>17) errs.account='Account number is 4–17 digits'; if(B.usType==='wire'&&!B.bankName.trim()) errs.bankName='Enter the bank name'; }
+        if(cur.code==='EUR'){ if(!ibanValid(B.iban)) errs.iban='That IBAN doesn\u2019t pass the checksum'; if(B.bic&&!bicValid(B.bic)) errs.bic='BIC is 8 or 11 characters'; }
+        if(B.holder.trim().length<3) errs.holder='Enter the account holder\u2019s name';
+        this.setState({bankErr:errs,cashErr}); if(cashErr||Object.keys(errs).length) return; this.setState({screen:'cashConfirm'}); },
+      withdrawSummary:(()=>{const rows=[{label:'From',value:A.name+' · '+cur.code}]; if(cur.code==='ARS'){ rows.push({label:B.arsType==='cbu'?'CBU / CVU':'Alias',value:B.arsType==='cbu'?digits(B.cbu):B.alias}); rows.push({label:'CUIT / CUIL',value:B.cuit}); } if(cur.code==='USD'){ rows.push({label:'Method',value:B.usType==='ach'?'ACH · '+B.acctType:'Domestic wire'}); rows.push({label:'Routing',value:B.routing+(ABA_BANKS[B.routing]?' · '+ABA_BANKS[B.routing]:'')}); rows.push({label:'Account',value:'••••'+digits(B.account).slice(-4)}); if(B.usType==='wire') rows.push({label:'Bank',value:B.bankName}); } if(cur.code==='EUR'){ rows.push({label:'IBAN',value:fmtIban(B.iban)}); if(B.bic) rows.push({label:'BIC',value:B.bic}); } rows.push({label:'Holder',value:B.holder}); return rows;})(),
+      confirmWithdraw:()=>{ const amtStr=cur.symbol+fmt(cAmt,cur.code==='ARS'?0:2)+' '+cur.code; const dest=cur.code==='ARS'?(B.arsType==='cbu'?'CBU ••••'+digits(B.cbu).slice(-4):'alias '+B.alias):cur.code==='USD'?(B.usType==='ach'?'ACH':'wire')+' ••••'+digits(B.account).slice(-4):'IBAN ••••'+B.iban.replace(/\s/g,'').slice(-4); const ref='HAL-WDR-'+String(Date.now()).slice(-5); this.setState({accounts:s.accounts.map(a=>a.id===A.id?{...a,fiat:{...a.fiat,[cur.code]:cBal-cAmt}}:a),screen:'done',done:{title:'Withdrawal started',sub:amtStr+' is on its way to '+B.holder+' ('+dest+'). '+RAIL.wdTiming+'.'},sent:[{acct:A.id,icon:'↑',title:'Withdraw '+cur.code,sub:RAIL.name+' · '+dest,amt:'−'+amtStr,dir:-1,status:'Pending',ts:Date.now(),method:RAIL.name+' → '+B.holder+' · '+dest,ref},...s.sent]}); },
+      // settings
+      setDark:()=>this.setState({theme:'dark'}), setLight:()=>this.setState({theme:'light'}),
+      darkBg:theme==='dark'?'var(--fg)':'transparent', darkFg:theme==='dark'?'var(--bg)':'var(--mute)', lightBg:theme==='light'?'var(--fg)':'transparent', lightFg:theme==='light'?'var(--bg)':'var(--mute)',
+      accents:ACCENTS.map(a=>({id:a.id,color:a.color,ring:a.id===s.accent?'var(--fg)':'transparent'})), setAccent:e=>this.setState({accent:e.currentTarget.dataset.id}),
+      currencies:FIAT.map(f=>({code:f.code,...seg(f.code===s.currency)})), setCurrency:e=>this.setState({currency:e.currentTarget.dataset.cur}),
+      lock:()=>this.setState({screen:'unlock',pw:'',pwErr:'',accountsOpen:false})
+    };
+  }
+  unlock(){ const s=this.state; if(s.pw.length<1) return this.setState({pwErr:'Enter your password'}); if(s.twofa) return this.setState({screen:'otp',otpPurpose:'2fa',pw:'',otp:'',otpErr:''}); this.setState({screen:'home',pw:'',pwErr:'',tab:'tokens'}); }
+  createWithPassword(){ const s=this.state; if(s.pw.length<8) return this.setState({pwErr:'Use at least 8 characters'}); if(s.pw!==s.pw2) return this.setState({pwErr:'Passwords don\u2019t match'}); this.setState({authMethod:'password',recoveryCode:genRecovery(),recSaved:false,recoveryFrom:'signup',screen:'recovery',pwErr:''}); }
+  doRecover(){ const s=this.state; const clean=s.recoverInput.replace(/-/g,''); if(clean.length!==16) return this.setState({recoverErr:'Recovery codes are 16 characters'}); this.setState({screen:'setpw',recovering:true,pw:'',pw2:'',pwErr:'',recoverInput:''}); }
+  verifyOtp(){ if(!/^\d{6}$/.test(this.state.otp)) return this.setState({otpErr:'Enter the 6-digit code'}); this.setState({screen:'home',otp:'',otpErr:'',tab:'tokens'}); }
+}
+</script>
+</body>
+</html>
