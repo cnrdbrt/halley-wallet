@@ -7,6 +7,7 @@ import { Recover } from '../screens/auth/Recover';
 import { RecoveryCode } from '../screens/auth/RecoveryCode';
 import { SetPassword } from '../screens/auth/SetPassword';
 import { Signup } from '../screens/auth/Signup';
+import { SignupPasskey } from '../screens/auth/SignupPasskey';
 import { TelegramLink } from '../screens/auth/TelegramLink';
 import { Welcome } from '../screens/auth/Welcome';
 import { AddAccount } from '../screens/AddAccount';
@@ -38,6 +39,7 @@ const routes: RouteObject[] = [
           { path: '/welcome', element: <Welcome /> },
           { path: '/signup', element: <Signup /> },
           { path: '/signup/password', element: <SetPassword mode="signup" /> },
+          { path: '/signup/passkey', element: <SignupPasskey /> },
           { path: '/signup/telegram', element: <TelegramLink /> },
           { path: '/login', element: <Login /> },
           { path: '/login/otp', element: <Otp /> },

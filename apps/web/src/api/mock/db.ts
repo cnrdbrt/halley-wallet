@@ -4,6 +4,14 @@ import type {
   ThemeId, TwofaMethod,
 } from '@halley/shared';
 
+export interface PasskeyRec {
+  id: string;
+  credentialId: string;
+  deviceLabel: string | null;
+  createdAt: number;
+  lastUsedAt: number | null;
+}
+
 export interface UserRec {
   id: string;
   userHandle: string | null;
@@ -15,6 +23,7 @@ export interface UserRec {
   twofaMethod: TwofaMethod | null;
   totpSecret: string | null;
   pendingTotpSecret: string | null;
+  passkeys: PasskeyRec[];
   kycTier: number;
   prefs: {
     displayCurrency: FiatCode;
@@ -80,7 +89,12 @@ export function loadDb(store: KeyValueStore): Db {
     const raw = store.getItem(DB_KEY);
     if (raw) {
       const db = JSON.parse(raw) as Db;
-      if (db.v === 1) return db;
+      if (db.v === 1) {
+        for (const u of db.users) {
+          if (!Array.isArray(u.passkeys)) u.passkeys = [];
+        }
+        return db;
+      }
     }
   } catch {
     // Corrupt or unavailable storage: start clean.

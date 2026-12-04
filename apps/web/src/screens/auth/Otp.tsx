@@ -22,7 +22,7 @@ export function Otp() {
 
   async function verify() {
     if (busy || !challenge) return;
-    if (!/^\d{6}$/.test(otp)) return setErr('Enter the 6-digit code');
+    if (!/^\d{6}$/.test(otp)) return setErr('Ingresá el código de 6 dígitos');
     setBusy(true);
     try {
       if (challenge.purpose === 'tglogin') {
@@ -53,7 +53,7 @@ export function Otp() {
       } else if (challenge) {
         await api.auth.twofaResend({ challengeId: challenge.challengeId });
       }
-      flash('Code sent to Telegram');
+      flash('Código enviado a Telegram');
     } catch (e) {
       setErr(errorMessage(e));
     }
@@ -62,30 +62,30 @@ export function Otp() {
   return (
     <Screen variant="auth">
       <AuthHeader
-        kicker={challenge.purpose === 'tglogin' ? 'Log in with Telegram' : 'Two-factor check'}
+        kicker={challenge.purpose === 'tglogin' ? 'Entrar con Telegram' : 'Verificación en dos pasos'}
         onBack={() => { setDrafts({ challenge: null }); navigate('/login'); }}
       />
       <div className="push">
-        <h1 className="title title--lg" style={{ margin: 0 }}>Enter your code</h1>
+        <h1 className="title title--lg" style={{ margin: 0 }}>Ingresá tu código</h1>
         <div className="lede">
           {viaTelegram
-            ? `We sent a 6-digit code to your Telegram from @${bot}.`
-            : 'Open your authenticator app and enter the 6-digit code for Halley.'}
+            ? `Te mandamos un código de 6 dígitos a Telegram desde @${bot}.`
+            : 'Abrí tu app de autenticación e ingresá el código de 6 dígitos de Halley.'}
         </div>
       </div>
       <TextInput
         variant="code" value={otp} bad={!!err} placeholder="000 000" inputMode="numeric" maxLength={6}
-        autoComplete="one-time-code" aria-label="6-digit code" autoFocus style={{ marginTop: 24 }}
+        autoComplete="one-time-code" aria-label="Código de 6 dígitos" autoFocus style={{ marginTop: 24 }}
         onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }}
         onKeyDown={(e) => e.key === 'Enter' && void verify()}
       />
       <ErrorText>{err}</ErrorText>
-      <Button onClick={verify} disabled={busy} style={{ marginTop: 8 }}>Verify</Button>
+      <Button onClick={verify} disabled={busy} style={{ marginTop: 8 }}>Verificar</Button>
       {viaTelegram && (
-        <button type="button" className="link-btn" onClick={resend}>Resend code to Telegram</button>
+        <button type="button" className="link-btn" onClick={resend}>Reenviar código a Telegram</button>
       )}
       {isMock && viaTelegram && (
-        <div className="fine" style={{ marginTop: 12, textAlign: 'center' }}>Demo: there is no bot — any 6 digits work.</div>
+        <div className="fine" style={{ marginTop: 12, textAlign: 'center' }}>Demo: no hay bot — cualquier 6 dígitos sirve.</div>
       )}
     </Screen>
   );

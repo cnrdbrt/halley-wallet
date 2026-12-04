@@ -11,6 +11,7 @@ const MESSAGE: Record<Feature, string> = {
   imports: 'Importing a wallet is coming soon',
   telegram: 'Telegram sign-in is coming soon',
   cards: 'Cards are coming soon',
+  passkeys: 'Passkeys are coming soon',
 };
 
 /** Whole controllers that are only honest in mock mode (MockRail, simulated imports) are switched off on real chains. */

@@ -86,7 +86,16 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
   // Short-lived server state that would live in Redis.
   const quotes = new Map<string, Quote & { userId: string; accountId: string; usedAt?: number; spreadRevenue: string }>();
   const challenges = new Map<string, { userId: string; purpose: 'TG_LOGIN' | 'TWOFA'; attempts: number; expiresAt: number }>();
-  const linkCodes = new Map<string, { purpose: 'SIGNUP' | 'LINK_2FA'; userId?: string; expiresAt: number }>();
+  const linkCodes = new Map<string, {
+    purpose: 'SIGNUP' | 'LINK_2FA' | 'LOGIN';
+    userId?: string;
+    expiresAt: number;
+    confirmToken?: string;
+    telegramUsername?: string;
+    confirmedAt?: number;
+  }>();
+  const passkeyReg = new Map<string, { userId: string; userHandle: string; challenge: string; expiresAt: number }>();
+  const passkeyAuth = new Map<string, { challenge: string; userId: string | null; expiresAt: number }>();
   const resetTokens = new Map<string, { userId: string; expiresAt: number }>();
   const imports = new Map<string, { userId: string; name: string; found: ImportFound[] }>();
 
@@ -242,11 +251,18 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     }
   }
 
-  async function newUser(init: Pick<UserRec, 'authMethod' | 'userHandle' | 'passwordHash' | 'telegramUsername'>) {
+  async function newUser(
+    init: Pick<UserRec, 'authMethod' | 'userHandle' | 'passwordHash' | 'telegramUsername'> & { passkeys?: UserRec['passkeys']; id?: string },
+  ) {
     const recoveryCode = generateRecoveryCode();
     const user: UserRec = {
-      id: uid(), ...init, recoveryHash: await hashSecret(normalizeRecoveryCode(recoveryCode)),
-      twofaMethod: null, totpSecret: null, pendingTotpSecret: null, kycTier: 0,
+      id: init.id ?? uid(),
+      authMethod: init.authMethod,
+      userHandle: init.userHandle,
+      passwordHash: init.passwordHash,
+      telegramUsername: init.telegramUsername,
+      recoveryHash: await hashSecret(normalizeRecoveryCode(recoveryCode)),
+      twofaMethod: null, totpSecret: null, pendingTotpSecret: null, passkeys: init.passkeys ?? [], kycTier: 0,
       prefs: { displayCurrency: 'USD', theme: 'light', accent: 'blue', hideBalances: false, hiddenAssets: [], assetSort: 'value' },
       createdAt: now(),
     };
@@ -255,6 +271,23 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     db.sessionUserId = user.id;
     persist();
     return { user, recoveryCode };
+  }
+
+  function nextDemoTelegramUsername() {
+    let n = 1;
+    const taken = (name: string) => db.users.some((u) => u.telegramUsername === name);
+    while (taken(n === 1 ? 'halley_demo' : `halley_demo${n}`)) n++;
+    return n === 1 ? 'halley_demo' : `halley_demo${n}`;
+  }
+
+  function challengeFromClientData(clientDataJSON: unknown): string | null {
+    if (typeof clientDataJSON !== 'string') return null;
+    try {
+      const data = JSON.parse(atob(clientDataJSON.replace(/-/g, '+').replace(/_/g, '/'))) as { challenge?: string };
+      return data.challenge ?? null;
+    } catch {
+      return null;
+    }
   }
 
   function idempotent<T>(key: string, run: () => T): T {
@@ -302,12 +335,16 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     return { twofaRequired: false };
   }
 
-  const newLinkCode = (purpose: 'SIGNUP' | 'LINK_2FA', userId?: string) => {
+  const newLinkCode = (purpose: 'SIGNUP' | 'LINK_2FA' | 'LOGIN', userId?: string) => {
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const raw = Array.from(randomBytes(7), (b) => A[b & 31]).join('');
     const linkCode = raw.slice(0, 3) + '-' + raw.slice(3);
     linkCodes.set(linkCode, { purpose, userId, expiresAt: now() + 10 * 60_000 });
-    return { linkCode, deepLink: `https://t.me/halleywalletbot?start=${linkCode.replace('-', '')}` };
+    return {
+      linkCode,
+      deepLink: `https://t.me/halleywalletbot?start=${linkCode.replace('-', '')}`,
+      botUsername: 'halleywalletbot',
+    };
   };
 
   const takeLinkCode = (linkCode: string, purpose: 'SIGNUP' | 'LINK_2FA', code: string) => {
@@ -316,6 +353,41 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     if (!otpSchema.safeParse(code).success) return fail('INVALID_CODE', 'Enter the 6-digit code from the bot', 'code');
     linkCodes.delete(linkCode);
     return l;
+  };
+
+  const takeLinkByConfirm = (linkCode: string, purpose: 'SIGNUP' | 'LINK_2FA' | 'LOGIN', confirmToken: string) => {
+    const l = linkCodes.get(linkCode);
+    if (!l || l.purpose !== purpose || l.expiresAt < now()) {
+      return fail('LINK_EXPIRED', 'That Telegram link expired — go back and try again', 'code');
+    }
+    if (!l.confirmToken || l.confirmToken !== confirmToken) {
+      return fail('LINK_EXPIRED', 'Open the Telegram bot first and tap Start', 'code');
+    }
+    linkCodes.delete(linkCode);
+    return l;
+  };
+
+  const telegramStatus = (linkCode: string) => {
+    const l = linkCodes.get(linkCode);
+    if (!l || l.expiresAt < now()) return { status: 'expired' as const };
+    if (l.confirmToken && l.telegramUsername) {
+      return { status: 'ready' as const, confirmToken: l.confirmToken, telegramUsername: l.telegramUsername };
+    }
+    // Mock auto-confirms on first poll so the UI can demo the PumaPay flow without a live bot.
+    const confirmToken = uid();
+    let telegramUsername: string;
+    if (l.purpose === 'LOGIN') {
+      telegramUsername = db.users.find((u) => u.telegramUsername)?.telegramUsername ?? nextDemoTelegramUsername();
+    } else if (l.purpose === 'LINK_2FA' && l.userId) {
+      telegramUsername =
+        db.users.find((u) => u.id === l.userId)?.telegramUsername ?? nextDemoTelegramUsername();
+    } else {
+      telegramUsername = nextDemoTelegramUsername();
+    }
+    l.confirmToken = confirmToken;
+    l.telegramUsername = telegramUsername;
+    l.confirmedAt = now();
+    return { status: 'ready' as const, confirmToken, telegramUsername };
   };
 
   const depositReference = (a: AccountRec, currency: FiatCode) =>
@@ -334,7 +406,7 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
 
     config: {
       get: async () => ({
-        mode: 'mock' as const, features: { cash: true, imports: true, telegram: true, cards: true }, telegramBot: 'halleywalletbot', networks: null,
+        mode: 'mock' as const, features: { cash: true, imports: true, telegram: true, cards: true, passkeys: true }, telegramBot: 'halleywalletbot', networks: null,
         cards: {
           provider: 'mock' as const, issueVirtualUsd: '2', loadFeeBps: 200, topupMinUsd: 100,
           bins: [
@@ -370,10 +442,19 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
 
       signupTelegramVerify: (b) => call(async () => {
         takeLinkCode(b.linkCode, 'SIGNUP', b.code);
-        let n = 1;
-        const taken = (name: string) => db.users.some((u) => u.telegramUsername === name);
-        while (taken(n === 1 ? 'halley_demo' : `halley_demo${n}`)) n++;
-        const telegramUsername = n === 1 ? 'halley_demo' : `halley_demo${n}`;
+        const telegramUsername = nextDemoTelegramUsername();
+        const { recoveryCode } = await newUser({ authMethod: 'TELEGRAM', userHandle: null, passwordHash: null, telegramUsername });
+        return { recoveryCode, telegramUsername };
+      }),
+
+      telegramStatus: (linkCode) => call(() => telegramStatus(linkCode)),
+
+      signupTelegramComplete: (b) => call(async () => {
+        const link = takeLinkByConfirm(b.linkCode, 'SIGNUP', b.confirmToken);
+        const telegramUsername = link.telegramUsername ?? nextDemoTelegramUsername();
+        if (db.users.some((u) => u.telegramUsername === telegramUsername)) {
+          return fail('HANDLE_TAKEN', 'That Telegram is already linked to an account', 'code');
+        }
         const { recoveryCode } = await newUser({ authMethod: 'TELEGRAM', userHandle: null, passwordHash: null, telegramUsername });
         return { recoveryCode, telegramUsername };
       }),
@@ -404,6 +485,107 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
         db.sessionUserId = user.id;
         persist();
         return { twofaRequired: false } as LoginResult;
+      }),
+
+      loginTelegramStart: () => call(() => newLinkCode('LOGIN')),
+
+      loginTelegramComplete: (b) => call(() => {
+        const link = takeLinkByConfirm(b.linkCode, 'LOGIN', b.confirmToken);
+        const name = (link.telegramUsername ?? '').toLowerCase();
+        const user = db.users.find((u) => u.telegramUsername?.toLowerCase() === name);
+        if (!user) return fail('INVALID_CREDENTIALS', 'No Halley account for that Telegram — create one first', undefined, 401);
+        return afterPrimaryFactor(user);
+      }),
+
+      passkeyRegisterOptions: (b) => call(() => {
+        const handle = userHandleSchema.safeParse(b.userHandle);
+        if (!handle.success) return fail('INVALID_HANDLE', handle.error.issues[0].message, 'userHandle');
+        const userHandle = handle.data.toLowerCase();
+        if (db.users.some((u) => u.userHandle?.toLowerCase() === userHandle)) {
+          return fail('HANDLE_TAKEN', 'That username is taken', 'userHandle');
+        }
+        const challenge = uid().replace(/-/g, '');
+        const userId = uid();
+        passkeyReg.set(challenge, { userId, userHandle, challenge, expiresAt: now() + 5 * 60_000 });
+        return {
+          challenge,
+          rp: { name: 'Halley', id: 'localhost' },
+          user: { id: userId, name: userHandle, displayName: userHandle },
+          pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+          authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred', authenticatorAttachment: 'platform' },
+          attestation: 'none',
+          timeout: 60_000,
+        };
+      }),
+
+      passkeyRegisterVerify: (b) => call(async () => {
+        const handle = userHandleSchema.safeParse(b.userHandle);
+        if (!handle.success) return fail('INVALID_HANDLE', handle.error.issues[0].message, 'userHandle');
+        const userHandle = handle.data.toLowerCase();
+        const response = b.response as { id?: string; response?: { clientDataJSON?: string }; mock?: boolean };
+        const challenge =
+          response?.mock ? [...passkeyReg.values()].find((p) => p.userHandle === userHandle)?.challenge ?? null
+            : challengeFromClientData(response?.response?.clientDataJSON);
+        const pending = challenge ? passkeyReg.get(challenge) : undefined;
+        if (!pending || pending.userHandle !== userHandle || pending.expiresAt < now()) {
+          return fail('CHALLENGE_EXPIRED', 'Passkey setup expired — try again', 'code');
+        }
+        passkeyReg.delete(pending.challenge);
+        const credentialId = typeof response?.id === 'string' && response.id ? response.id : `mock-cred-${uid()}`;
+        const { recoveryCode } = await newUser({
+          id: pending.userId,
+          authMethod: 'PASSKEY',
+          userHandle,
+          passwordHash: null,
+          telegramUsername: null,
+          passkeys: [{
+            id: uid(),
+            credentialId,
+            deviceLabel: b.deviceLabel ?? 'Passkey',
+            createdAt: now(),
+            lastUsedAt: null,
+          }],
+        });
+        return { recoveryCode };
+      }),
+
+      passkeyLoginOptions: (b) => call(() => {
+        const handle = b?.userHandle?.trim().toLowerCase();
+        const user = handle ? db.users.find((u) => u.userHandle?.toLowerCase() === handle) : undefined;
+        const challenge = uid().replace(/-/g, '');
+        passkeyAuth.set(challenge, { challenge, userId: user?.id ?? null, expiresAt: now() + 5 * 60_000 });
+        return {
+          challenge,
+          timeout: 60_000,
+          rpId: 'localhost',
+          userVerification: 'preferred',
+          allowCredentials: (user?.passkeys ?? []).map((p) => ({ id: p.credentialId, type: 'public-key' })),
+        };
+      }),
+
+      passkeyLoginVerify: (b) => call(() => {
+        const response = b.response as { id?: string; response?: { clientDataJSON?: string }; mock?: boolean };
+        const challenge =
+          response?.mock ? [...passkeyAuth.keys()][0] ?? null
+            : challengeFromClientData(response?.response?.clientDataJSON);
+        const pending = challenge ? passkeyAuth.get(challenge) : undefined;
+        if (!pending || pending.expiresAt < now()) {
+          return fail('CHALLENGE_EXPIRED', 'Passkey login expired — try again', 'code');
+        }
+        passkeyAuth.delete(pending.challenge);
+        let user = response?.id
+          ? db.users.find((u) => (u.passkeys ?? []).some((p) => p.credentialId === response.id))
+          : undefined;
+        if (!user && response?.mock && pending.userId) user = db.users.find((u) => u.id === pending.userId);
+        if (!user && response?.mock) user = db.users.find((u) => u.authMethod === 'PASSKEY' || (u.passkeys?.length ?? 0) > 0);
+        if (!user) return fail('INVALID_CREDENTIALS', 'Unknown passkey', undefined, 401);
+        if (pending.userId && pending.userId !== user.id) {
+          return fail('INVALID_CREDENTIALS', 'Passkey does not match that username', undefined, 401);
+        }
+        const cred = user.passkeys?.find((p) => p.credentialId === response?.id) ?? user.passkeys?.[0];
+        if (cred) cred.lastUsedAt = now();
+        persist();
+        return afterPrimaryFactor(user);
       }),
 
       twofaVerify: (b) => call(() => {
@@ -475,6 +657,9 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
         const u = currentUser();
         return {
           authMethod: u.authMethod, twofaMethod: u.twofaMethod, telegramLinked: !!u.telegramUsername,
+          passkeys: (u.passkeys ?? []).map((p) => ({
+            id: p.id, deviceLabel: p.deviceLabel, createdAt: p.createdAt, lastUsedAt: p.lastUsedAt,
+          })),
           sessions: [{ id: 'current', deviceLabel: 'This device', createdAt: u.createdAt, current: true }],
         };
       }),
@@ -514,6 +699,20 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
         takeLinkCode(b.linkCode, 'LINK_2FA', b.code);
         u.telegramUsername ??= 'halley_demo';
         u.twofaMethod = 'TELEGRAM';
+        persist();
+      }),
+      telegramLinkComplete: (b) => call(() => {
+        const u = currentUser();
+        const link = takeLinkByConfirm(b.linkCode, 'LINK_2FA', b.confirmToken);
+        u.telegramUsername = link.telegramUsername ?? u.telegramUsername ?? 'halley_demo';
+        u.twofaMethod = 'TELEGRAM';
+        persist();
+      }),
+      removePasskey: (id) => call(() => {
+        const u = currentUser();
+        const before = u.passkeys?.length ?? 0;
+        u.passkeys = (u.passkeys ?? []).filter((p) => p.id !== id);
+        if (u.passkeys.length === before) return fail('NOT_FOUND', 'Passkey not found', undefined, 404);
         persist();
       }),
       disable2fa: () => call(() => {

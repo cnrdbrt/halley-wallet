@@ -15,6 +15,7 @@ datasource db {
 enum AuthMethod {
   PASSWORD
   TELEGRAM
+  PASSKEY
 }
 
 enum TwofaMethod {
@@ -64,6 +65,25 @@ model User {
   quotes        Quote[]
   imports       Import[]
   otpCodes      OtpCode[]
+  passkeys      PasskeyCredential[]
+}
+
+model PasskeyCredential {
+  id           String   @id @default(uuid())
+  userId       String
+  /// base64url credential id from WebAuthn
+  credentialId String   @unique
+  /// COSE public key (base64url) for assertion verification
+  publicKey    String
+  counter      BigInt   @default(0)
+  deviceLabel  String?
+  transports   String[] @default([])
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Account {
@@ -548,12 +568,15 @@ model Session {
 }
 
 model TelegramLink {
-  code      String   @id
-  userId    String?
-  purpose   String /// SIGNUP | LINK_2FA
-  expiresAt DateTime
-  chatId    String?
-  username  String?
+  code         String   @id
+  userId       String?
+  purpose      String /// SIGNUP | LINK_2FA | LOGIN
+  expiresAt    DateTime
+  chatId       String?
+  username     String?
+  /// Set when the bot binds the chat — web polls and completes without typing an OTP (PumaPay-style).
+  confirmToken String?  @unique
+  confirmedAt  DateTime?
 }
 
 model OtpCode {

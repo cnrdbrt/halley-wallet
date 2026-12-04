@@ -1,7 +1,9 @@
-import { Body, Controller, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import { AuthGuard, CurrentUser, type AuthedUser } from '../common/auth.guard';
 import { AuthService } from './auth.service';
+import { PasskeysService } from './passkeys.service';
 import { TokensService } from './tokens.service';
 
 type Dict = Record<string, string>;
@@ -13,6 +15,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly tokens: TokensService,
+    private readonly passkeys: PasskeysService,
   ) {}
 
   @Post('signup/password')
@@ -29,6 +32,18 @@ export class AuthController {
   @Post('signup/telegram/verify')
   async signupTelegramVerify(@Body() body: Dict, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const out = await this.auth.signupTelegramVerify({ linkCode: str(body.linkCode), code: str(body.code) });
+    return { access: await this.tokens.start(req, res, out.user.id), recoveryCode: out.recoveryCode, telegramUsername: out.telegramUsername };
+  }
+
+  /** PumaPay-style: poll until the bot confirms `/start <code>`. */
+  @Get('telegram/status')
+  telegramStatus(@Query('linkCode') linkCode: string) {
+    return this.auth.telegramLinkStatus(str(linkCode));
+  }
+
+  @Post('signup/telegram/complete')
+  async signupTelegramComplete(@Body() body: Dict, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const out = await this.auth.signupTelegramComplete({ linkCode: str(body.linkCode), confirmToken: str(body.confirmToken) });
     return { access: await this.tokens.start(req, res, out.user.id), recoveryCode: out.recoveryCode, telegramUsername: out.telegramUsername };
   }
 
@@ -49,6 +64,60 @@ export class AuthController {
   @Post('login/telegram/verify')
   async loginTelegramVerify(@Body() body: Dict, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const { userId, result } = await this.auth.loginTelegramVerify({ challengeId: str(body.challengeId), code: str(body.code) });
+    return userId ? { ...result, access: await this.tokens.start(req, res, userId) } : result;
+  }
+
+  @HttpCode(200)
+  @Post('login/telegram/start')
+  loginTelegramStart() {
+    return this.auth.loginTelegramStart();
+  }
+
+  @HttpCode(200)
+  @Post('login/telegram/complete')
+  async loginTelegramComplete(@Body() body: Dict, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { userId, result } = await this.auth.loginTelegramComplete({
+      linkCode: str(body.linkCode),
+      confirmToken: str(body.confirmToken),
+    });
+    return userId ? { ...result, access: await this.tokens.start(req, res, userId) } : result;
+  }
+
+  @HttpCode(200)
+  @Post('passkey/register/options')
+  passkeyRegisterOptions(@Body() body: Dict) {
+    return this.passkeys.registrationOptions({ userHandle: str(body.userHandle) });
+  }
+
+  @Post('passkey/register/verify')
+  async passkeyRegisterVerify(
+    @Body() body: { userHandle?: string; response?: RegistrationResponseJSON; deviceLabel?: string },
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const out = await this.passkeys.registrationVerify({
+      userHandle: str(body.userHandle),
+      response: body.response as RegistrationResponseJSON,
+      deviceLabel: body.deviceLabel,
+    });
+    return { access: await this.tokens.start(req, res, out.user.id), recoveryCode: out.recoveryCode };
+  }
+
+  @HttpCode(200)
+  @Post('passkey/login/options')
+  passkeyLoginOptions(@Body() body: Dict) {
+    return this.passkeys.authenticationOptions({ userHandle: str(body.userHandle) || undefined });
+  }
+
+  @HttpCode(200)
+  @Post('passkey/login/verify')
+  async passkeyLoginVerify(
+    @Body() body: { response?: AuthenticationResponseJSON },
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { user } = await this.passkeys.authenticationVerify({ response: body.response as AuthenticationResponseJSON });
+    const { userId, result } = await this.auth.afterPasskey(user);
     return userId ? { ...result, access: await this.tokens.start(req, res, userId) } : result;
   }
 

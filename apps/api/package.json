@@ -25,19 +25,20 @@
     "@nestjs/websockets": "^10.4.15",
     "@node-rs/argon2": "^2.0.2",
     "@prisma/client": "^6.2.0",
+    "@scure/base": "^1.2.0",
+    "@simplewebauthn/server": "^13.3.3",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0",
     "bullmq": "^5.34.0",
     "cookie-parser": "^1.4.7",
     "helmet": "^8.0.0",
     "ioredis": "^5.4.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "ws": "^8.18.0",
-    "zod": "^3.24.0",
     "tronweb": "^6.0.0",
-    "@solana/web3.js": "^1.98.0",
-    "@solana/spl-token": "^0.4.9",
     "viem": "^2.21.0",
-    "@scure/base": "^1.2.0"
+    "ws": "^8.18.0",
+    "zod": "^3.24.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.4.9",
@@ -49,9 +50,9 @@
     "@types/supertest": "^6.0.2",
     "@types/ws": "^8.5.13",
     "supertest": "^7.0.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "unplugin-swc": "^1.5.1",
-    "vitest": "^3.0.0",
-    "tsx": "^4.19.0"
+    "vitest": "^3.0.0"
   }
 }

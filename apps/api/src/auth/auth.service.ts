@@ -68,12 +68,66 @@ export class AuthService {
     if (!this.config.features.telegram) fail('FEATURE_UNAVAILABLE', 'Telegram sign-in is coming soon', undefined, 503);
   }
 
-  async newLinkCode(purpose: 'SIGNUP' | 'LINK_2FA', userId?: string) {
+  async newLinkCode(purpose: 'SIGNUP' | 'LINK_2FA' | 'LOGIN', userId?: string) {
     this.requireTelegram();
     const raw = Array.from(randomBytes(7), (b) => RECOVERY_ALPHABET[b & 31]).join('');
     const code = raw.slice(0, 3) + '-' + raw.slice(3);
     await this.prisma.telegramLink.create({ data: { code, purpose, userId, expiresAt: new Date(Date.now() + LINK_TTL_MS) } });
-    return { linkCode: code, deepLink: this.telegram.deepLink(code) };
+    return {
+      linkCode: code,
+      deepLink: this.telegram.deepLink(code),
+      botUsername: this.telegram.username,
+    };
+  }
+
+  /** Poll until the bot binds the deep-link (PumaPay-style — no OTP typing). */
+  async telegramLinkStatus(linkCode: string) {
+    this.requireTelegram();
+    const link = await this.prisma.telegramLink.findUnique({ where: { code: linkCode } });
+    if (!link || link.expiresAt < new Date()) return { status: 'expired' as const };
+    if (link.confirmToken && link.chatId) {
+      return {
+        status: 'ready' as const,
+        confirmToken: link.confirmToken,
+        telegramUsername: (link.username ?? `id${link.chatId}`).replace(/^@/, '').toLowerCase(),
+      };
+    }
+    // Mock without a live bot: auto-confirm so the UI can demo the PumaPay flow.
+    if (!this.telegram.enabled && this.config.isMock) {
+      const confirmToken = randomUUID();
+      const telegramUsername = await this.nextDemoTelegramUsername();
+      await this.prisma.telegramLink.update({
+        where: { code: linkCode },
+        data: {
+          chatId: `mock:${confirmToken}`,
+          username: telegramUsername,
+          confirmToken,
+          confirmedAt: new Date(),
+        },
+      });
+      return { status: 'ready' as const, confirmToken, telegramUsername };
+    }
+    return { status: 'pending' as const };
+  }
+
+  private async nextDemoTelegramUsername() {
+    for (let n = 1; ; n++) {
+      const telegramUsername = n === 1 ? 'halley_demo' : `halley_demo${n}`;
+      if (!(await this.prisma.user.findUnique({ where: { telegramUsername } }))) return telegramUsername;
+    }
+  }
+
+  async takeLinkByConfirmToken(linkCode: string, purpose: 'SIGNUP' | 'LINK_2FA' | 'LOGIN', confirmToken: string, userId?: string) {
+    this.requireTelegram();
+    const link = await this.prisma.telegramLink.findUnique({ where: { code: linkCode } });
+    if (!link || link.purpose !== purpose || link.expiresAt < new Date() || (userId && link.userId !== userId)) {
+      return fail('LINK_EXPIRED', 'That Telegram link expired — go back and try again', 'code');
+    }
+    if (!link.confirmToken || link.confirmToken !== confirmToken || !link.chatId) {
+      return fail('LINK_EXPIRED', 'Open the Telegram bot first and tap Start', 'code');
+    }
+    await this.prisma.telegramLink.delete({ where: { code: linkCode } });
+    return link;
   }
 
   /**
@@ -108,7 +162,17 @@ export class AuthService {
 
   async signupTelegramVerify(body: { linkCode: string; code: string }) {
     const link = await this.takeLinkCode(body.linkCode, 'SIGNUP', body.code);
-    const identity = this.telegram.enabled && link.chatId
+    return this.finishTelegramSignup(link);
+  }
+
+  /** PumaPay-style: bot already confirmed the deep link; exchange confirmToken for a session. */
+  async signupTelegramComplete(body: { linkCode: string; confirmToken: string }) {
+    const link = await this.takeLinkByConfirmToken(body.linkCode, 'SIGNUP', body.confirmToken);
+    return this.finishTelegramSignup(link);
+  }
+
+  private async finishTelegramSignup(link: { chatId: string | null; username: string | null }) {
+    const identity = link.chatId
       ? {
           telegramUsername: (link.username ?? `id${link.chatId}`).replace(/^@/, '').toLowerCase(),
           telegramChatId: link.chatId,
@@ -119,6 +183,27 @@ export class AuthService {
     }
     const out = await this.createUser({ authMethod: 'TELEGRAM', userHandle: null, passwordHash: null, ...identity });
     return { ...out, telegramUsername: identity.telegramUsername };
+  }
+
+  async loginTelegramStart() {
+    return this.newLinkCode('LOGIN');
+  }
+
+  async loginTelegramComplete(body: { linkCode: string; confirmToken: string }) {
+    const link = await this.takeLinkByConfirmToken(body.linkCode, 'LOGIN', body.confirmToken);
+    const chatId = link.chatId!;
+    let user = await this.prisma.user.findUnique({ where: { telegramChatId: chatId } });
+    if (!user && link.username) {
+      user = await this.prisma.user.findUnique({ where: { telegramUsername: link.username.replace(/^@/, '').toLowerCase() } });
+    }
+    if (!user) return fail('INVALID_CREDENTIALS', 'No Halley account for that Telegram — create one first', undefined, 401);
+    if (user.telegramChatId !== chatId) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { telegramChatId: chatId, telegramUsername: (link.username ?? user.telegramUsername)?.replace(/^@/, '').toLowerCase() },
+      });
+    }
+    return this.afterPrimaryFactor(user);
   }
 
   // ---- login ----
@@ -152,6 +237,11 @@ export class AuthService {
       return { result: { twofaRequired: true, challengeId, twofaMethod: user.twofaMethod } };
     }
     return { userId: user.id, result: { twofaRequired: false } };
+  }
+
+  /** Passkey already proved device possession; still honour TOTP/Telegram 2FA when enabled. */
+  afterPasskey(user: User) {
+    return this.afterPrimaryFactor(user);
   }
 
   async loginPassword(body: { userHandle: string; password: string }, ip: string) {

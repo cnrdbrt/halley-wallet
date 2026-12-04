@@ -16,7 +16,7 @@ interface Drafts {
   cash: { mode: 'deposit' | 'withdraw'; cur: FiatCode; amt: string; bank: BankForm; saveBene: boolean };
   done: DoneInfo | null;
   /** Recovery code fresh from the API — shown once, then dropped. */
-  issued: { recoveryCode: string; methodLabel: 'password' | 'Telegram'; restored: boolean } | null;
+  issued: { recoveryCode: string; methodLabel: 'password' | 'Telegram' | 'Passkey'; restored: boolean } | null;
   challenge: { challengeId: string; purpose: 'tglogin' | '2fa'; twofaMethod: TwofaMethod | null } | null;
   resetToken: string | null;
   patch<K extends 'send' | 'recv' | 'swap' | 'cash'>(key: K, p: Partial<Drafts[K]>): void;

@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { CONFIG, type Config } from '../config';
 import { safeEqual, sha256Hex } from '../common/crypto';
 import { PrismaService } from '../infra/prisma.service';
@@ -132,13 +132,14 @@ export class TelegramService implements OnModuleInit {
   async bindLinkAndDm(linkCode: string, chatId: string, username: string) {
     const link = await this.prisma.telegramLink.findUnique({ where: { code: linkCode } });
     if (!link || link.expiresAt < new Date()) {
-      await this.send(chatId, 'That link expired. Go back to Halley and start again.');
+      await this.send(chatId, 'Ese enlace expiró. Volvé a Halley y empezá de nuevo.');
       return;
     }
     const uname = username.replace(/^@/, '').toLowerCase();
+    const confirmToken = randomUUID();
     await this.prisma.telegramLink.update({
       where: { code: linkCode },
-      data: { chatId, username: uname },
+      data: { chatId, username: uname, confirmToken, confirmedAt: new Date() },
     });
     if (link.userId) {
       await this.prisma.user.update({
@@ -146,8 +147,14 @@ export class TelegramService implements OnModuleInit {
         data: { telegramChatId: chatId, telegramUsername: uname },
       }).catch(() => undefined);
     }
+    // OTP kept as fallback; the web app prefers confirmToken polling (PumaPay-style).
     const code = await this.issueOtp(`link:${linkCode}`);
-    await this.send(chatId, `Your Halley code is ${code}\n\nIt expires in 5 minutes. Don’t share it.`);
+    const action =
+      link.purpose === 'LOGIN' ? 'iniciar sesión' : link.purpose === 'LINK_2FA' ? 'activar 2FA' : 'crear tu cuenta';
+    await this.send(
+      chatId,
+      `✅ Listo — ya podés ${action} en Halley.\n\nVolvé a la app: se completa sola.\n\nCódigo de respaldo: <code>${code}</code> (5 min).`,
+    );
   }
 
   async issueOtp(key: string) {

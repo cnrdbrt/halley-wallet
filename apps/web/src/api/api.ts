@@ -3,9 +3,9 @@
 import type {
   AccountSummary, ActivityItem, AssetStats, BalanceRow, Beneficiary, CashDepositRequest, CashInstructions,
   CashWithdrawalRequest, Challenge, ChainId, ConversionResult, CryptoSymbol, DepositAddress, FiatCode,
-  FiatTransferResult, ImportKind, PublicConfig, ImportPreview, LoginResult, Me, MePatch, OutboundPreview, PriceMap, Quote,
-  QuoteRequest, SecurityInfo, SignupResult, StreamEvent, TelegramLinkStart, TotpSetup, WithdrawalRequest,
-  WithdrawalResult, HalleyCard, HalleyCardPan, HalleyCardLoadResult,
+  FiatTransferResult, ImportKind, PublicConfig, ImportPreview, LoginResult, Me, MePatch, OutboundPreview, PasskeyOptions,
+  PasskeyResponse, PriceMap, Quote, QuoteRequest, SecurityInfo, SignupResult, StreamEvent, TelegramLinkStart,
+  TelegramLinkStatus, TotpSetup, WithdrawalRequest, WithdrawalResult, HalleyCard, HalleyCardPan, HalleyCardLoadResult,
 } from '@halley/shared';
 
 export class ApiError extends Error {
@@ -34,9 +34,18 @@ export interface HalleyApi {
     signupPassword(b: { userHandle: string; password: string }): Promise<SignupResult>;
     signupTelegramStart(): Promise<TelegramLinkStart>;
     signupTelegramVerify(b: { linkCode: string; code: string }): Promise<SignupResult & { telegramUsername: string }>;
+    /** Poll until the bot confirms `/start` (PumaPay-style). */
+    telegramStatus(linkCode: string): Promise<TelegramLinkStatus>;
+    signupTelegramComplete(b: { linkCode: string; confirmToken: string }): Promise<SignupResult & { telegramUsername: string }>;
     loginPassword(b: { userHandle: string; password: string }): Promise<LoginResult>;
     loginTelegramSend(b: { telegramUsername: string }): Promise<Challenge>;
     loginTelegramVerify(b: { challengeId: string; code: string }): Promise<LoginResult>;
+    loginTelegramStart(): Promise<TelegramLinkStart>;
+    loginTelegramComplete(b: { linkCode: string; confirmToken: string }): Promise<LoginResult>;
+    passkeyRegisterOptions(b: { userHandle: string }): Promise<PasskeyOptions>;
+    passkeyRegisterVerify(b: { userHandle: string; response: PasskeyResponse; deviceLabel?: string }): Promise<SignupResult>;
+    passkeyLoginOptions(b?: { userHandle?: string }): Promise<PasskeyOptions>;
+    passkeyLoginVerify(b: { response: PasskeyResponse }): Promise<LoginResult>;
     twofaVerify(b: { challengeId: string; code: string }): Promise<void>;
     twofaResend(b: { challengeId: string }): Promise<void>;
     recover(b: { recoveryCode: string }): Promise<{ resetToken: string }>;
@@ -57,6 +66,8 @@ export interface HalleyApi {
     totpEnable(b: { code: string }): Promise<void>;
     telegramLinkStart(): Promise<TelegramLinkStart>;
     telegramLinkVerify(b: { linkCode: string; code: string }): Promise<void>;
+    telegramLinkComplete(b: { linkCode: string; confirmToken: string }): Promise<void>;
+    removePasskey(id: string): Promise<void>;
     disable2fa(): Promise<void>;
   };
 

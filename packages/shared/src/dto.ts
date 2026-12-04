@@ -9,7 +9,7 @@ export interface ApiErrorBody {
 }
 
 // ---- Auth (§5.1) ----
-export type AuthMethod = 'PASSWORD' | 'TELEGRAM';
+export type AuthMethod = 'PASSWORD' | 'TELEGRAM' | 'PASSKEY';
 export type TwofaMethod = 'TOTP' | 'TELEGRAM';
 
 /** 6–20 chars, unique per user. Resolves the "login needs a handle" delta (Appendix C). */
@@ -26,12 +26,30 @@ export interface SignupResult {
 export interface TelegramLinkStart {
   linkCode: string;
   deepLink: string;
+  /** Bot username without @ — for copy/UI. */
+  botUsername?: string;
 }
+/** PumaPay-style bot flow: web polls until the bot confirms the deep-link session. */
+export type TelegramLinkStatus =
+  | { status: 'pending' }
+  | { status: 'ready'; confirmToken: string; telegramUsername: string }
+  | { status: 'expired' };
 export type LoginResult =
   | { twofaRequired: false }
   | { twofaRequired: true; challengeId: string; twofaMethod: TwofaMethod };
 export interface Challenge {
   challengeId: string;
+}
+
+/** WebAuthn JSON options/responses are opaque to the UI — the browser libs own the shape. */
+export type PasskeyOptions = Record<string, unknown>;
+export type PasskeyResponse = Record<string, unknown>;
+
+export interface PasskeyInfo {
+  id: string;
+  deviceLabel: string | null;
+  createdAt: number;
+  lastUsedAt: number | null;
 }
 
 // ---- Profile & security (§5.2) ----
@@ -62,6 +80,7 @@ export interface SecurityInfo {
   authMethod: AuthMethod;
   twofaMethod: TwofaMethod | null;
   telegramLinked: boolean;
+  passkeys: PasskeyInfo[];
   sessions: SessionInfo[];
 }
 export interface TotpSetup {
@@ -253,7 +272,14 @@ export interface CashWithdrawalRequest {
 export interface PublicConfig {
   mode: 'mock' | 'testnet' | 'mainnet';
   /** Cash rails and wallet imports are only live where their real integrations exist. */
-  features: { cash: boolean; imports: boolean; telegram: boolean; cards: boolean };
+  features: {
+    cash: boolean;
+    imports: boolean;
+    telegram: boolean;
+    cards: boolean;
+    /** WebAuthn passkeys (platform / security key). */
+    passkeys: boolean;
+  };
   cards?: {
     provider: 'cryptocardium' | 'mock';
     issueVirtualUsd: string;

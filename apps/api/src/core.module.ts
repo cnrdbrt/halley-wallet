@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AccountsService } from './accounts/accounts.service';
 import { ActivityService } from './accounts/activity.service';
 import { AuthService } from './auth/auth.service';
+import { PasskeysService } from './auth/passkeys.service';
 import { SecretsService } from './auth/secrets.service';
 import { TokensService } from './auth/tokens.service';
 import { CashService } from './cash/cash.service';
@@ -26,7 +27,7 @@ import { CardsService } from './cards/cards.service';
 const services = [
   LockService, SettingsService, LedgerService, PricingService, SignerClient, ChainsService, HdService, ActivityService,
   AccountsService, DemoSeedService, SecretsService, TokensService, TelegramService, TelegramWalletBot, ConversionsService,
-  AuthService, SettlementService, WithdrawalsService, CashService, DepositsService, SolvencyService, CardsService,
+  AuthService, PasskeysService, SettlementService, WithdrawalsService, CashService, DepositsService, SolvencyService, CardsService,
 ];
 
 /** Everything that is not HTTP: shared by the API (main.ts) and the standalone worker (worker.ts). */
