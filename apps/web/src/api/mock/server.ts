@@ -28,6 +28,7 @@ export interface MockOptions {
   autoTick?: boolean;
 }
 
+// SEND is 0 bps because a transfer is a fixed fee, not a percentage. See @halley/shared fees.ts.
 const SPREAD_BPS = { CONVERT: 100, CASH: 150, SEND: 0 } as const;
 const WITHDRAWAL_SETTLE_MS = 8_000;
 const FIAT_SETTLE_MS = 30_000; // MockRail auto-settles after 30 s (§10.4)
