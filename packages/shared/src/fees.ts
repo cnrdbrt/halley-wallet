@@ -25,9 +25,9 @@ export const CRYPTO_NETWORK_TRANSFER_FEE = {
 
 /**
  * Peso transfer fee. One flat amount in ARS, whatever the size of the transfer.
- * No figure was set in seeds, configs, or the Vita Wallet screens we read. Slot fills `amount`.
+ * Slot set this at 400 ARS on 4 Dec 2026.
  */
-export const ARS_TRANSFER_FEE = { asset: 'ARS', amount: null } as const satisfies FixedFee;
+export const ARS_TRANSFER_FEE = { asset: 'ARS', amount: '400' } as const satisfies FixedFee;
 
 /**
  * Platform fee on an external USDT withdrawal, in USD, on top of the network transfer fee.

@@ -10,8 +10,8 @@ describe('transfer fees', () => {
     }
   });
 
-  it('names one flat peso fee and leaves the amount for Slot', () => {
-    expect(ARS_TRANSFER_FEE).toEqual({ asset: 'ARS', amount: null });
+  it('charges a flat 400 ARS on a peso transfer, whatever the size', () => {
+    expect(ARS_TRANSFER_FEE).toEqual({ asset: 'ARS', amount: '400' });
   });
 
   it('keeps the withdrawal fee and the crypto minimums that were already set', () => {
