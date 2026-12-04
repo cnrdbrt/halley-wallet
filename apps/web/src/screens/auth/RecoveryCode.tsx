@@ -14,7 +14,10 @@ export function RecoveryCode() {
 
   if (!issued) return <Navigate to="/" replace />;
 
-  const method = issued.methodLabel === 'password' ? 'contraseña' : issued.methodLabel;
+  const method =
+    issued.methodLabel === 'password' ? 'contraseña'
+      : issued.methodLabel === 'Passkey' ? 'passkey'
+        : issued.methodLabel;
 
   return (
     <Screen variant="auth">

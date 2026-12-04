@@ -6,6 +6,7 @@ import {
   type Me, type SecurityInfo,
 } from '@halley/shared';
 import { AuthService } from '../auth/auth.service';
+import { PasskeysService } from '../auth/passkeys.service';
 import { SecretsService } from '../auth/secrets.service';
 import { TokensService } from '../auth/tokens.service';
 import { fail } from '../common/api-exception';
@@ -42,6 +43,7 @@ export class MeController {
     private readonly secrets: SecretsService,
     private readonly tokens: TokensService,
     private readonly auth: AuthService,
+    private readonly passkeys: PasskeysService,
   ) {}
 
   private async user(id: string) {
@@ -67,8 +69,15 @@ export class MeController {
     });
     return {
       authMethod: u.authMethod, twofaMethod: u.twofaMethod, telegramLinked: !!u.telegramChatId,
+      passkeys: await this.passkeys.list(me.id),
       sessions: sessions.map((s) => ({ id: s.id, deviceLabel: s.deviceLabel, createdAt: s.createdAt.getTime(), current: s.id === me.sessionId })),
     };
+  }
+
+  @HttpCode(204)
+  @Delete('security/passkeys/:id')
+  removePasskey(@CurrentUser() me: AuthedUser, @Param('id') id: string) {
+    return this.passkeys.remove(me.id, id);
   }
 
   @HttpCode(204)
@@ -121,13 +130,33 @@ export class MeController {
   @Post('security/telegram/link/verify')
   async telegramLinkVerify(@CurrentUser() me: AuthedUser, @Body() body: { linkCode?: string; code?: string }) {
     const link = await this.auth.takeLinkCode(String(body.linkCode ?? ''), 'LINK_2FA', String(body.code ?? ''), me.id);
-    const u = await this.user(me.id);
+    await this.applyTelegram2fa(me.id, link);
+  }
+
+  /** PumaPay-style: bot confirmed the deep link; enable Telegram 2FA without typing OTP. */
+  @HttpCode(204)
+  @Post('security/telegram/link/complete')
+  async telegramLinkComplete(
+    @CurrentUser() me: AuthedUser,
+    @Body() body: { linkCode?: string; confirmToken?: string },
+  ) {
+    const link = await this.auth.takeLinkByConfirmToken(
+      String(body.linkCode ?? ''),
+      'LINK_2FA',
+      String(body.confirmToken ?? ''),
+      me.id,
+    );
+    await this.applyTelegram2fa(me.id, link);
+  }
+
+  private async applyTelegram2fa(userId: string, link: { chatId: string | null; username: string | null }) {
+    const u = await this.user(userId);
     await this.prisma.user.update({
-      where: { id: me.id },
+      where: { id: userId },
       data: {
         twofaMethod: 'TELEGRAM',
-        telegramChatId: link.chatId ?? u.telegramChatId ?? `mock:${me.id}`,
-        telegramUsername: (link.username ?? u.telegramUsername ?? `halley_${me.id.slice(0, 8)}`).replace(/^@/, '').toLowerCase(),
+        telegramChatId: link.chatId ?? u.telegramChatId ?? `mock:${userId}`,
+        telegramUsername: (link.username ?? u.telegramUsername ?? `halley_${userId.slice(0, 8)}`).replace(/^@/, '').toLowerCase(),
       },
     });
   }

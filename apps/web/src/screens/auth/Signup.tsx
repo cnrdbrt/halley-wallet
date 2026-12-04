@@ -1,10 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { AuthHeader, MethodButton, Screen } from '@halley/ui';
 import { useServerConfig } from '../../hooks/queries';
+import { browserSupportsWebAuthn } from '../../lib/passkeys';
+import { isMock } from '../../api';
 
 export function Signup() {
   const navigate = useNavigate();
-  const telegram = useServerConfig().data?.features.telegram !== false;
+  const cfg = useServerConfig().data;
+  const telegram = cfg?.features.telegram !== false;
+  const passkeys = cfg?.features.passkeys !== false && (browserSupportsWebAuthn() || isMock);
   return (
     <Screen variant="auth">
       <AuthHeader kicker="Crear cuenta · 1 de 2" onBack={() => navigate('/welcome')} />
@@ -17,19 +21,26 @@ export function Signup() {
           sub="Elegí una contraseña. Funciona en cualquier dispositivo."
           onClick={() => navigate('/signup/password')}
         />
+        {passkeys && (
+          <MethodButton
+            icon="◉"
+            name="Passkey"
+            sub="Face ID, huella o llave de seguridad. Sin contraseña."
+            onClick={() => navigate('/signup/passkey')}
+          />
+        )}
         {telegram && (
           <MethodButton
             telegram
             icon="➤"
             name="Telegram"
-            sub="Sin contraseña. Entrá con un código del bot de Halley."
+            sub="Abrí el bot, tocá Start y listo — como en PumaPay."
             onClick={() => navigate('/signup/telegram')}
           />
         )}
       </div>
       <div className="note push" style={{ padding: 12 }}>
-        <b>En ambos casos te damos un código de recuperación.</b> Es la única forma de volver si perdés la contraseña o
-        Telegram.
+        <b>En todos los casos te damos un código de recuperación.</b> Es la única forma de volver si perdés el acceso.
       </div>
     </Screen>
   );

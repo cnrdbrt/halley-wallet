@@ -47,6 +47,10 @@ const schema = z.object({
   CRYPTOCARDIUM_API_URL: z.string().default('https://api.cryptocardium.com/v1'),
   CRYPTOCARDIUM_WEBHOOK_URL: z.string().optional(),
   CRYPTOCARDIUM_SIGNING_SECRET: z.string().optional(),
+  /** WebAuthn RP id — hostname only, e.g. wallet.hardallow.online or localhost. */
+  WEBAUTHN_RP_ID: z.string().default('localhost'),
+  WEBAUTHN_RP_NAME: z.string().default('Halley'),
+  WEBAUTHN_ORIGIN: z.string().optional(),
 });
 
 export const MAINNET_ACK_PHRASE = 'I understand this API moves real funds';
@@ -57,7 +61,9 @@ export type Config = z.infer<typeof schema> & {
   /** Real-chain network table; null in mock mode. */
   networks: Record<ChainId, NetworkInfo> | null;
   /** Features that are only honest in mock mode until their real integrations land. */
-  features: { cash: boolean; imports: boolean; telegram: boolean; cards: boolean };
+  features: { cash: boolean; imports: boolean; telegram: boolean; cards: boolean; passkeys: boolean };
+  /** Relying Party for WebAuthn (passkeys). */
+  webauthn: { rpID: string; rpName: string; origin: string };
 };
 
 export function loadConfig(): Config {
@@ -90,6 +96,12 @@ export function loadConfig(): Config {
     features: {
       cash: isMock, imports: isMock, telegram: isMock || !!env.TELEGRAM_BOT_TOKEN,
       cards: isMock || !!env.CRYPTOCARDIUM_API_KEY,
+      passkeys: true,
+    },
+    webauthn: {
+      rpID: env.WEBAUTHN_RP_ID,
+      rpName: env.WEBAUTHN_RP_NAME,
+      origin: env.WEBAUTHN_ORIGIN ?? env.WEB_ORIGIN.split(',')[0]!.trim(),
     },
   };
 }

@@ -119,6 +119,50 @@ describe('auth', () => {
     await expectApiError(api.auth.loginTelegramVerify({ challengeId: ghost.challengeId, code: '654321' }), 'INVALID_CODE');
   });
 
+  it('signs up and logs in through Telegram PumaPay-style (deep-link confirm)', async () => {
+    const start = await api.auth.signupTelegramStart();
+    const pending = await api.auth.telegramStatus(start.linkCode);
+    expect(pending.status).toBe('ready');
+    if (pending.status !== 'ready') throw new Error('expected ready');
+    const { telegramUsername, recoveryCode } = await api.auth.signupTelegramComplete({
+      linkCode: start.linkCode, confirmToken: pending.confirmToken,
+    });
+    expect(recoveryCode.length).toBeGreaterThan(10);
+    expect((await api.me.get()).authMethod).toBe('TELEGRAM');
+    expect((await api.me.get()).telegramUsername).toBe(telegramUsername);
+    await api.auth.logout();
+
+    const login = await api.auth.loginTelegramStart();
+    const ready = await api.auth.telegramStatus(login.linkCode);
+    expect(ready.status).toBe('ready');
+    if (ready.status !== 'ready') throw new Error('expected ready');
+    const res = await api.auth.loginTelegramComplete({ linkCode: login.linkCode, confirmToken: ready.confirmToken });
+    expect(res.twofaRequired).toBe(false);
+    expect((await api.me.get()).telegramUsername).toBe(telegramUsername);
+  });
+
+  it('signs up and logs in with a mock passkey', async () => {
+    const options = await api.auth.passkeyRegisterOptions({ userHandle: 'pass.key1' });
+    expect(options.challenge).toBeTruthy();
+    const { recoveryCode } = await api.auth.passkeyRegisterVerify({
+      userHandle: 'pass.key1',
+      response: { id: 'cred-1', mock: true, response: { clientDataJSON: 'x' } },
+      deviceLabel: 'Test key',
+    });
+    expect(recoveryCode.length).toBeGreaterThan(10);
+    expect((await api.me.get()).authMethod).toBe('PASSKEY');
+    expect((await api.security.get()).passkeys).toHaveLength(1);
+    await api.auth.logout();
+
+    const loginOpts = await api.auth.passkeyLoginOptions({ userHandle: 'pass.key1' });
+    const res = await api.auth.passkeyLoginVerify({
+      response: { id: 'cred-1', mock: true, response: { clientDataJSON: 'x' } },
+    });
+    expect(res.twofaRequired).toBe(false);
+    expect((await api.me.get()).userHandle).toBe('pass.key1');
+    expect(loginOpts.challenge).toBeTruthy();
+  });
+
   it('keeps accounts private to their owner', async () => {
     const a = await signup('first.user');
     await api.auth.logout();

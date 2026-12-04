@@ -38,8 +38,10 @@ export function Settings() {
 
   const hiddenCount = me.hiddenAssets.length;
   const twofaOn = !!security?.twofaMethod;
-  const signIn = me.authMethod === 'TELEGRAM' ? 'Telegram' : 'Password';
+  const signIn =
+    me.authMethod === 'TELEGRAM' ? 'Telegram' : me.authMethod === 'PASSKEY' ? 'Passkey' : 'Password';
   const who = me.authMethod === 'TELEGRAM' ? me.telegramUsername && '@' + me.telegramUsername : me.userHandle;
+  const passkeyCount = security?.passkeys?.length ?? 0;
 
   return (
     <Screen>
@@ -149,7 +151,7 @@ export function Settings() {
       <div className="kicker" style={{ marginTop: 18 }}>Security</div>
       <Card style={{ marginTop: 6 }}>
         <button type="button" className="nav-row" onClick={() => navigate('/settings/2fa')}>
-          <span>Two-factor login</span>
+          <span>Two-factor login (TOTP / Telegram)</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: twofaOn ? 'var(--up)' : 'var(--mute)', fontWeight: 700, fontSize: 12 }}>
             <span className="dot" />{twofaOn ? 'On' : 'Off'} <span style={{ color: 'var(--mute)' }}>›</span>
           </span>
@@ -157,14 +159,23 @@ export function Settings() {
         <button type="button" className="nav-row" onClick={() => navigate('/settings/recovery')}>
           <span>Recovery code</span><span className="nav-row-hint">Regenerate ›</span>
         </button>
-        {me.authMethod === 'PASSWORD' ? (
+        {me.authMethod === 'PASSWORD' && (
           <button type="button" className="nav-row" onClick={() => navigate('/settings/password')}>
             <span>Change password</span><span style={{ color: 'var(--mute)' }}>›</span>
           </button>
-        ) : (
+        )}
+        {me.authMethod === 'TELEGRAM' && (
           <div className="nav-row nav-row--static">
             <span>Linked Telegram</span>
             <span style={{ color: 'var(--mute)', fontSize: 13 }}>@{me.telegramUsername}</span>
+          </div>
+        )}
+        {passkeyCount > 0 && (
+          <div className="nav-row nav-row--static">
+            <span>Passkeys</span>
+            <span style={{ color: 'var(--mute)', fontSize: 13 }}>
+              {passkeyCount} device{passkeyCount === 1 ? '' : 's'}
+            </span>
           </div>
         )}
         <div className="nav-row nav-row--static">
