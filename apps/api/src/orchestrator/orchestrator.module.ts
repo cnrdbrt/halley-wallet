@@ -8,7 +8,13 @@ import { OrchestratorController } from './orchestrator.controller';
   controllers: [OrchestratorController],
   providers: [{
     provide: VitaOrchestrator,
-    useFactory: () => new VitaOrchestrator({ vita: new MemoryVitaBusiness(), web3: new MemoryWeb3() }),
+    useFactory: async () => {
+      const msp = new VitaOrchestrator({ vita: new MemoryVitaBusiness(), web3: new MemoryWeb3() });
+      // Demo float so swaps and payouts have pool inventory. Real Vita credentials replace this adapter.
+      await msp.fundPool('USDT', '1000', 'web3');
+      await msp.fundPool('ARS', '5000000', 'fiat');
+      return msp;
+    },
   }],
 })
 export class OrchestratorModule {}

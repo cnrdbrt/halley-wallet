@@ -8,7 +8,7 @@ const ITEMS = [
 ] as const;
 
 /** Routes that keep the Vita-style charcoal bottom bar. */
-export const NAV_ROUTES = new Set(['/', '/swap', '/receive', '/send', '/cash', '/cards']);
+export const NAV_ROUTES = new Set(['/', '/swap', '/receive', '/send', '/cash', '/cards', '/orchestrator']);
 
 export function shouldShowBottomNav(pathname: string) {
   if (NAV_ROUTES.has(pathname)) return true;

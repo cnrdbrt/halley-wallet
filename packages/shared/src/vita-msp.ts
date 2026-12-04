@@ -91,12 +91,19 @@ const fail = (code: string, message: string): never => {
   throw new OrchestratorError(code, message);
 };
 
+export interface OrchestratorSnapshot {
+  journals: Journal[];
+  ops: Operation[];
+}
+
 export interface MspDeps {
   ledger?: Ledger;
   vita: VitaBusinessPort;
   web3: Web3Port;
   id?: () => string;
   now?: () => number;
+  /** Restore a previous book. Used by the browser demo so a reload keeps pending operations. */
+  snapshot?: OrchestratorSnapshot;
 }
 
 /**
@@ -112,15 +119,32 @@ export class VitaOrchestrator {
   private readonly ops = new Map<string, Operation>();
 
   constructor(deps: MspDeps) {
-    this.ledger = deps.ledger ?? new Ledger();
+    this.ledger = deps.ledger ?? new Ledger(deps.snapshot ? { journals: deps.snapshot.journals } : undefined);
     this.vita = deps.vita;
     this.web3 = deps.web3;
     this.id = deps.id ?? (() => crypto.randomUUID());
     this.now = deps.now ?? (() => Date.now());
+    for (const op of deps.snapshot?.ops ?? []) this.ops.set(op.id, op);
+  }
+
+  dump(): OrchestratorSnapshot {
+    return { journals: [...this.ledger.entries()], ops: [...this.ops.values()] };
+  }
+
+  /** The Web3 adapter starts empty. After a reload, put back the USDT the ledger says is still on chain. */
+  async restoreWeb3(): Promise<void> {
+    const held = this.ledger.balanceOf(ledgerAccount.custodyHot('web3', 'USDT'));
+    if (held.isNegative()) await this.web3.credit(held.neg().toFixed());
   }
 
   get(id: string): Operation {
     return this.ops.get(id) ?? fail('NOT_FOUND', 'Operación inexistente');
+  }
+
+  /** Newest first. Pass a userId to hide everyone else's operations. */
+  list(userId?: string): Operation[] {
+    const all = [...this.ops.values()].reverse();
+    return userId ? all.filter((op) => op.userId === userId) : all;
   }
 
   balances(userId: string): { ARS: string; USDT: string } {

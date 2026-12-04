@@ -3,7 +3,7 @@
 import type {
   AccountSummary, ActivityItem, AssetStats, BalanceRow, Beneficiary, CashDepositRequest, CashInstructions,
   CashWithdrawalRequest, Challenge, ChainId, ConversionResult, CryptoSymbol, DepositAddress, FiatCode,
-  FiatTransferResult, ImportKind, PublicConfig, ImportPreview, LoginResult, Me, MePatch, OutboundPreview, PriceMap, Quote,
+  FiatTransferResult, ImportKind, PublicConfig, ImportPreview, LoginResult, Me, MePatch, Operation, OutboundPreview, PriceMap, Quote,
   QuoteRequest, SecurityInfo, SignupResult, StreamEvent, TelegramLinkStart, TotpSetup, WithdrawalRequest,
   WithdrawalResult, HalleyCard, HalleyCardPan, HalleyCardLoadResult,
 } from '@halley/shared';
@@ -105,6 +105,22 @@ export interface HalleyApi {
     cancel(id: string, idempotencyKey: string): Promise<HalleyCard>;
     pan(id: string): Promise<HalleyCardPan>;
     transactions(id: string): Promise<unknown[]>;
+  };
+
+  /** Vita orchestrator: pesos go through Vita Wallet Business, USDT through the house Web3. */
+  orchestrator: {
+    account(userId: string): Promise<{ balances: { ARS: string; USDT: string }; history: { type: string; asset: string; delta: string; note?: string }[] }>;
+    list(userId?: string): Promise<Operation[]>;
+    openPayin(b: { userId: string; amount: string; issue?: string }): Promise<Operation>;
+    payinReceived(id: string, amount?: string): Promise<Operation>;
+    openDeposit(b: { userId: string; amount: string; cuit: string; reference?: string }): Promise<Operation>;
+    depositReceived(id: string, b: { amount: string; cuit: string }): Promise<Operation>;
+    accredit(id: string, operatorId: string): Promise<Operation>;
+    swap(b: { userId: string; from: 'ARS' | 'USDT'; to: 'ARS' | 'USDT'; amount: string }): Promise<Operation>;
+    openUsdt(userId: string): Promise<Operation>;
+    usdtInbound(b: { identifier: string; amount: string; txid: string }): Promise<Operation>;
+    payoutCrypto(b: { userId: string; amount: string; address: string }): Promise<Operation>;
+    payoutPesos(b: { userId: string; amount: string; cbu: string; cuit: string; holder: string }): Promise<Operation>;
   };
 
   stream: { subscribe(cb: (e: StreamEvent) => void): () => void };

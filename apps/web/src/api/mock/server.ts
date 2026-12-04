@@ -9,7 +9,7 @@ import {
   fmtBal, generateRecoveryCode, generateTotpSecret, getAsset, pickVitaWallet,
   getCrypto, getFiat, isCrypto, isFiat, ledgerAccount as acc, neg, normalizeRecoveryCode, otpauthUrl, otpSchema,
   passwordSchema, pos, recoveryCodeWellFormed, shortAddr, toWire, totpVerify, userHandleSchema, validateAddress,
-  type AccountSummary, type ActivityItem, type AssetSymbol, type BeneficiaryDetails, type ChainId, type VitaCollectionWallet,
+  type AccountSummary, type ActivityItem, type AssetSymbol, type BeneficiaryDetails, type ChainId, type Operation, type VitaCollectionWallet,
   type CryptoSymbol, type FiatCode, type ImportFound, type Journal, type JournalType, type LoginResult, type Me,
   type HalleyCard, type Posting, type PublicConfig, type Quote, type StreamEvent, type TwofaMethod,
 } from '@halley/shared';
@@ -17,6 +17,7 @@ import { ApiError, type HalleyApi } from '../api';
 import { depositAddressFor, mockAddress, mockTxid, outboundAddressFor } from './addresses';
 import { DB_KEY, loadDb, saveDb, type AccountRec, type Db, type KeyValueStore, type PendingOp, type UserRec } from './db';
 import { assetStats, change24h, priceMap, priceOf } from './pricing';
+import { MemoryVitaBusiness, MemoryWeb3, OrchestratorError, VitaOrchestrator } from '@halley/shared';
 
 export interface MockOptions {
   store: KeyValueStore;
@@ -77,6 +78,38 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
   };
 } {
   const now = opts.now ?? Date.now;
+  const ORCH_KEY = 'halley.orchestrator';
+  const savedOrch = (() => {
+    try {
+      const raw = opts.store.getItem(ORCH_KEY);
+      return raw ? JSON.parse(raw) as { journals: Journal[]; ops: Operation[] } : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+  const orchestrator = new VitaOrchestrator({
+    vita: new MemoryVitaBusiness(), web3: new MemoryWeb3(), snapshot: savedOrch,
+  });
+  const orchestratorReady = (async () => {
+    if (savedOrch) {
+      await orchestrator.restoreWeb3();
+      return;
+    }
+    await orchestrator.fundPool('USDT', '1000', 'web3');
+    await orchestrator.fundPool('ARS', '5000000', 'fiat');
+    opts.store.setItem(ORCH_KEY, JSON.stringify(orchestrator.dump()));
+  })();
+  async function orch<T>(work: () => Promise<T> | T): Promise<T> {
+    await orchestratorReady;
+    try {
+      const out = await work();
+      opts.store.setItem(ORCH_KEY, JSON.stringify(orchestrator.dump()));
+      return out;
+    } catch (e) {
+      if (e instanceof OrchestratorError) fail(e.code, e.message);
+      throw e;
+    }
+  }
   const latency = opts.latency ?? 0;
   let db: Db = loadDb(opts.store);
   let ledger = new Ledger({ journals: db.journals });
@@ -921,6 +954,23 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
         transactions: () => call(() => []),
       };
     })(),
+    orchestrator: {
+      account: (userId) => orch(() => ({
+        balances: orchestrator.balances(userId),
+        history: orchestrator.history(userId),
+      })),
+      list: (userId) => orch(() => orchestrator.list(userId)),
+      openPayin: (b) => orch(() => orchestrator.openPayin(b)),
+      payinReceived: (id, amount) => orch(() => orchestrator.payinReceived(id, amount)),
+      openDeposit: (b) => orch(() => orchestrator.openDeposit(b)),
+      depositReceived: (id, b) => orch(() => orchestrator.depositReceived(id, b)),
+      accredit: (id, operatorId) => orch(() => orchestrator.accredit(id, operatorId)),
+      swap: (b) => orch(() => orchestrator.swap(b)),
+      openUsdt: (userId) => orch(() => orchestrator.openUsdtReceive(userId)),
+      usdtInbound: (b) => orch(() => orchestrator.usdtInbound(b)),
+      payoutCrypto: (b) => orch(() => orchestrator.payoutCrypto(b)),
+      payoutPesos: (b) => orch(() => orchestrator.payoutPesos(b)),
+    },
     stream: {
       subscribe(cb) {
         listeners.add(cb);
@@ -931,6 +981,7 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     dev: {
       reset() {
         opts.store.removeItem(DB_KEY);
+        opts.store.removeItem(ORCH_KEY);
         db = loadDb(opts.store);
         ledger = new Ledger();
         quotes.clear(); challenges.clear(); linkCodes.clear(); resetTokens.clear(); imports.clear();

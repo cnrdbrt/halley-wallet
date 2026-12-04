@@ -1,6 +1,6 @@
 // REST surface of the Vita orchestrator. The microservice that actually
 // talks to Vita Wallet Business and to the house Web3 is VitaOrchestrator.
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { OrchestratorError, type VitaOrchestrator } from '@halley/shared';
 import { ApiException } from '../common/api-exception';
 
@@ -20,6 +20,11 @@ export class OrchestratorController {
   @Get('users/:userId')
   user(@Param('userId') userId: string) {
     return run(() => ({ balances: this.msp.balances(userId), history: this.msp.history(userId), pool: { ARS: this.msp.pool('ARS'), USDT: this.msp.pool('USDT') } }));
+  }
+
+  @Get('operations')
+  operations(@Query('userId') userId?: string) {
+    return this.msp.list(userId || undefined);
   }
 
   @Get('operations/:id')

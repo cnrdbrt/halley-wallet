@@ -25,6 +25,7 @@ import { Settings } from '../screens/Settings';
 import { Swap } from '../screens/Swap';
 import { TwoFactor } from '../screens/TwoFactor';
 import { TxDetail } from '../screens/TxDetail';
+import { Orchestrator, OrchestratorDesk } from '../screens/Orchestrator';
 import { Cards } from '../screens/Cards';
 import { CardDetail } from '../screens/CardDetail';
 
@@ -63,6 +64,8 @@ const routes: RouteObject[] = [
           { path: '/cards', element: <Cards /> },
           { path: '/cards/:id', element: <CardDetail /> },
           { path: '/cash', element: <Cash /> },
+          { path: '/orchestrator', element: <Orchestrator /> },
+          { path: '/orchestrator/operador', element: <OrchestratorDesk /> },
           { path: '/cash/deposit', element: <CashDeposit /> },
           { path: '/cash/confirm', element: <CashConfirm /> },
           { path: '/cash/done', element: <Done /> },
