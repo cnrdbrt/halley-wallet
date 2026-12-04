@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<!-- Vita Payment Orchestrator - Premium + Glassmorphism + Animations -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vita Orchestrator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tronweb@6.0.0/dist/TronWeb.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { vita: { blue: '#0066FF', 'blue-dark': '#0052CC', teal: '#00C9A7', green: '#10B981' } } } }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .sidebar-active { background: linear-gradient(90deg, rgba(0,102,255,0.1) 0%, transparent 100%); color: #0066FF; border-left: 3px solid #0066FF; font-weight: 600; }
+    .dark .sidebar-active { background: linear-gradient(90deg, rgba(59,130,246,0.15) 0%, transparent 100%); color: #60a5fa; border-left-color: #3b82f6; }
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
+    .dark .glass { background: rgba(15,23,42,0.7); border-color: rgba(255,255,255,0.08); }
+    .card { background: white; border: 1px solid rgba(229,231,235,0.8); border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05); transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .dark .card { background: #0F172A; border-color: #1E293B; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08); }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #0066FF, #00C9A7); }
+    .btn-primary { background: linear-gradient(135deg, #0066FF 0%, #0052CC 100%); box-shadow: 0 4px 14px rgba(0,102,255,0.3); transition: all 0.2s ease; }
+    .btn-primary:hover { background: linear-gradient(135deg, #0052CC 0%, #003d99 100%); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,102,255,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .fade-in { animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-soft { animation: pulseSoft 2s ease-in-out infinite; }
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .nav-item { transition: all 0.2s ease; }
+    .nav-item:hover { transform: translateX(2px); }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tronweb@6.0.0/dist/TronWeb.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body class="bg-gray-50 dark:bg-slate-950 text-gray-900 dark:text-gray-100" x-data="dashboard()" x-init="init()">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar with Glassmorphism -->
+    <aside class="w-64 glass dark:glass border-r border-white/20 dark:border-white/5 flex flex-col">
+      <div class="p-6 border-b border-white/20 dark:border-white/5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 bg-gradient-to-br from-vita-blue to-vita-teal rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/30">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-semibold tracking-tight">Vita Orchestrator</h1>
+            <p class="text-xs text-gray-400 dark:text-slate-500">Back Office</p>
+          </div>
+        </div>
+      </div>
+      <nav class="flex-1 p-4 space-y-1">
+        <template x-for="item in nav" :key="item.id">
+          <button @click="section = item.id" 
+                  :class="section === item.id ? 'sidebar-active' : 'text-gray-500 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-800/50'"
+                  class="nav-item w-full text-left px-4 py-2.5 rounded-xl text-sm flex items-center gap-3">
+            <i :data-lucide="item.icon" class="w-4 h-4"></i>
+            <span x-text="item.label"></span>
+          </button>
+        </template>
+      </nav>
+      <div class="p-4 border-t border-white/20 dark:border-white/5 space-y-3">
+        <button @click="toggleDark()" class="w-full text-sm bg-white/50 dark:bg-slate-800/50 hover:bg-white/70 dark:hover:bg-slate-700/50 px-4 py-2.5 rounded-xl font-medium flex items-center justify-center gap-2 transition" x-text="dark ? '☀️ Light' : '🌙 Dark'"></button>
+        <select x-model="role" @change="changeRole()" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+          <option>Administrador</option><option>Supervisor</option><option>Operador</option><option>Pagador</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 overflow-y-auto">
+      <header class="glass dark:glass border-b border-white/20 dark:border-white/5 px-8 py-5 flex justify-between items-center sticky top-0 z-10">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight" x-text="currentTitle"></h2>
+          <p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Sistema de orquestación de pagos</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs px-3 py-1.5 rounded-full bg-blue-50/80 dark:bg-blue-950/50 text-vita-blue font-medium flex items-center gap-1.5">
+            <i data-lucide="user" class="w-3 h-3"></i>
+            <span x-text="role"></span>
+          </span>
+          <button @click="refresh()" class="btn-primary text-white text-sm px-5 py-2.5 rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Actualizar
+          </button>
+        </div>
+      </header>
+
+      <div class="p-8">
+        <!-- Dashboard -->
+        <div x-show="section === 'dashboard'" x-cloak class="fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-5 mb-8">
+            <div class="kpi-card card p-6">
+              <div class="flex items-center gap-2 mb-2"><i data-lucide="banknote" class="w-4 h-4 text-vita-blue"></i><p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Balance ARS</p></div>
+              <p class="text-3xl font-semibold" x-text="formatARS(kpis.total_ars_balance)"></p>
+            </div>
+            <div class="kpi-card card p-6">
+              <div class="flex items-center gap-2 mb-2"><i data-lucide="dollar-sign" class="w-4 h-4 text-vita-teal"></i><p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Volumen USD</p></div>
+              <p class="text-3xl font-semibold" x-text="'$'+(kpis.monthly_volume_usd||0).toFixed(0)"></p>
+            </div>
+            <div class="kpi-card card p-6">
+              <div class="flex items-center gap-2 mb-2"><i data-lucide="clock" class="w-4 h-4 text-amber-500"></i><p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Pendientes</p></div>
+              <p class="text-3xl font-semibold text-amber-500" x-text="kpis.pending_payins||0"></p>
+            </div>
+            <div class="kpi-card card p-6">
+              <div class="flex items-center gap-2 mb-2"><i data-lucide="check-circle" class="w-4 h-4 text-vita-green"></i><p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Acreditados</p></div>
+              <p class="text-3xl font-semibold text-vita-green" x-text="kpis.accredited_payins||0"></p>
+            </div>
+            <div class="kpi-card card p-6">
+              <div class="flex items-center gap-2 mb-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-500"></i><p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Alertas</p></div>
+              <p class="text-3xl font-semibold text-red-500" x-text="kpis.active_alerts||0"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wallets -->
+        <div x-show="section === 'wallets'" x-cloak class="fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <template x-for="w in wallets" :key="w.id">
+              <div class="card p-6">
+                <div class="flex justify-between items-start mb-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vita-blue/10 to-vita-teal/10 flex items-center justify-center"><i data-lucide="credit-card" class="w-5 h-5 text-vita-blue"></i></div>
+                    <div><h3 class="font-semibold" x-text="w.name"></h3><p class="text-xs text-gray-400 font-mono" x-text="w.cvu"></p></div>
+                  </div>
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-gray-100 dark:bg-slate-800" x-text="w.id"></span>
+                </div>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between"><span class="text-gray-500">Balance</span><span class="font-medium" x-text="formatARS(w.ars_balance)"></span></div>
+                  <div class="flex justify-between"><span class="text-gray-500">Volumen USD</span><span x-text="(w.monthly_volume_usd||0).toFixed(1)+' / 2500'"></span></div>
+                  <div class="pt-2">
+                    <div class="flex justify-between text-xs text-gray-400 mb-1.5"><span>Umbral 50k</span><span x-text="(w.threshold_progress||0).toFixed(0)+'%'"></span></div>
+                    <div class="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-2"><div class="bg-gradient-to-r from-vita-blue to-vita-teal h-2 rounded-full transition-all duration-500" :style="'width:'+Math.min(100,w.threshold_progress||0)+'%'"></div></div>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Transactions -->
+        <div x-show="section === 'transactions'" x-cloak class="fade-in">
+          <div class="flex gap-2 mb-5">
+            <button @click="txFilter=''" class="px-4 py-2 rounded-xl text-sm font-medium transition" :class="!txFilter?'bg-vita-blue text-white shadow-lg shadow-blue-500/20':'bg-white dark:bg-slate-900 border'">Todas</button>
+            <button @click="txFilter='payin'" class="px-4 py-2 rounded-xl text-sm font-medium transition" :class="txFilter==='payin'?'bg-vita-blue text-white shadow-lg shadow-blue-500/20':'bg-white dark:bg-slate-900 border'">Payins</button>
+            <button @click="txFilter='crypto_payout'" class="px-4 py-2 rounded-xl text-sm font-medium transition" :class="txFilter==='crypto_payout'?'bg-vita-blue text-white shadow-lg shadow-blue-500/20':'bg-white dark:bg-slate-900 border'">Payouts</button>
+          </div>
+          <div class="card overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50/80 dark:bg-slate-800/50 text-gray-500"><tr><th class="text-left px-6 py-4 font-medium">ID</th><th class="text-left px-6 py-4 font-medium">Tipo</th><th class="text-left px-6 py-4 font-medium">Monto</th><th class="text-left px-6 py-4 font-medium">Estado</th></tr></thead>
+              <tbody><template x-for="t in filteredTx" :key="t.id"><tr class="border-t border-gray-100 dark:border-slate-800 hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition"><td class="px-6 py-4 font-mono text-xs" x-text="t.id"></td><td class="px-6 py-4" x-text="t.type"></td><td class="px-6 py-4" x-text="t.currency+' '+t.amount"></td><td class="px-6 py-4" x-text="t.status"></td></tr></template></tbody>
+            </table>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            <div class="glass rounded-2xl p-6">
+              <h3 class="font-semibold mb-4 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Volumen mensual por Wallet</h3>
+              <canvas id="volumeChart" height="200"></canvas>
+            </div>
+            <div class="glass rounded-2xl p-6">
+              <h3 class="font-semibold mb-4 flex items-center gap-2"><i data-lucide="pie-chart" class="w-4 h-4"></i> Distribución de balances</h3>
+              <canvas id="balanceChart" height="200"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Payins -->
+        <div x-show="section === 'payins'" x-cloak class="fade-in">
+          <div class="mb-5 flex justify-between items-center">
+            <h3 class="font-semibold text-lg flex items-center gap-2"><i data-lucide="plus-circle" class="w-5 h-5 text-vita-blue"></i> Payins</h3>
+            <button @click="showCreate=true" class="btn-primary text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Nuevo Payin</button>
+          </div>
+          <div class="card overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50/80 dark:bg-slate-800/50 text-gray-500"><tr><th class="text-left px-6 py-4 font-medium">ID</th><th class="text-left px-6 py-4 font-medium">CUIT</th><th class="text-left px-6 py-4 font-medium">Monto</th><th class="text-left px-6 py-4 font-medium">Estado</th><th class="text-left px-6 py-4 font-medium">Acción</th></tr></thead>
+              <tbody><template x-for="p in payins" :key="p.id"><tr class="border-t border-gray-100 dark:border-slate-800 hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition"><td class="px-6 py-4 font-mono text-xs" x-text="p.id"></td><td class="px-6 py-4" x-text="p.cuit"></td><td class="px-6 py-4" x-text="formatARS(p.amount_ars)"></td><td class="px-6 py-4" x-text="p.status"></td><td class="px-6 py-4"><button x-show="p.status==='pending'" @click="accredit(p.id)" class="text-xs bg-vita-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl transition">Acreditar</button></td></tr></template></tbody>
+            </table>
+          </div>
+          <div x-show="showCreate" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50" @click.self="showCreate=false">
+            <div class="glass dark:glass rounded-2xl p-8 w-[420px] shadow-2xl border border-white/30">
+              <h3 class="font-semibold text-lg mb-6 flex items-center gap-2"><i data-lucide="plus-circle" class="w-5 h-5 text-vita-blue"></i> Nuevo Payin</h3>
+              <input x-model="newCuit" placeholder="CUIT" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-3 mb-4 text-sm">
+              <input x-model="newAmount" type="number" placeholder="Monto ARS" class="w-full bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-3 mb-6 text-sm">
+              <div class="flex gap-3 justify-end"><button @click="showCreate=false" class="px-5 py-2.5 text-sm text-gray-500">Cancelar</button><button @click="createPayin()" class="btn-primary text-white px-5 py-2.5 rounded-xl text-sm">Crear</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users -->
+        <div x-show="section === 'users'" x-cloak class="fade-in">
+          <div class="card p-6">
+            <h3 class="font-semibold text-lg mb-4 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-vita-blue"></i> Usuarios</h3>
+            <template x-for="u in users" :key="u.cuit">
+              <div class="flex justify-between py-4 border-b border-gray-100 dark:border-slate-800 last:border-0">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-vita-blue/20 to-vita-teal/20 flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-vita-blue"></i></div>
+                  <div><p class="font-medium" x-text="u.name"></p><p class="text-xs text-gray-400" x-text="u.cuit"></p></div>
+                </div>
+                <span class="text-xs px-3 py-1.5 rounded-full" :class="u.risk==='high'?'bg-red-50 text-red-600':'bg-emerald-50 text-vita-green'" x-text="u.risk"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Audit -->
+        <div x-show="section === 'audit'" x-cloak class="fade-in">
+          <div class="card overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50/80 dark:bg-slate-800/50 text-gray-500"><tr><th class="text-left px-6 py-4 font-medium">Fecha</th><th class="text-left px-6 py-4 font-medium">Acción</th><th class="text-left px-6 py-4 font-medium">Actor</th></tr></thead>
+              <tbody><template x-for="a in audit" :key="a.id"><tr class="border-t border-gray-100 dark:border-slate-800"><td class="px-6 py-4 text-xs text-gray-400" x-text="formatDate(a.timestamp)"></td><td class="px-6 py-4 font-mono text-xs" x-text="a.action"></td><td class="px-6 py-4" x-text="a.actor"></td></tr></template></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Webhooks -->
+        <div x-show="section === 'webhooks'" x-cloak class="fade-in">
+          <div class="card p-6">
+            <template x-for="w in webhooks" :key="w.id">
+              <div class="flex justify-between py-4 border-b border-gray-100 dark:border-slate-800 last:border-0">
+                <div><p class="font-medium" x-text="w.event"></p><p class="text-xs text-gray-400" x-text="w.id"></p></div>
+                <span :class="w.status==='delivered'?'text-vita-green':'text-red-500'" class="font-medium" x-text="w.status"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- WEB3 WALLETS -->
+        <div x-show="section === 'web3'" x-cloak class="fade-in">
+          <div class="mb-6 flex justify-between items-center">
+            <h3 class="font-semibold text-lg flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 text-vita-blue"></i> Web3 Wallets</h3>
+            <button @click="connectWallet()" class="btn-primary text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+              <i data-lucide="link" class="w-4 h-4"></i>
+              <span x-text="web3.connected ? 'Conectado' : 'Conectar Wallet'"></span>
+            </button>
+          </div>
+          
+          <div x-show="web3.connected" class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <div class="card p-6">
+              <p class="text-xs text-gray-400 uppercase tracking-wider mb-2">Dirección</p>
+              <p class="font-mono text-sm break-all" x-text="web3.address"></p>
+              <p class="text-xs text-gray-400 mt-2" x-text="web3.chain"></p>
+            </div>
+            <div class="card p-6">
+              <p class="text-xs text-gray-400 uppercase tracking-wider mb-2">Balance</p>
+              <p class="text-2xl font-semibold" x-text="web3.balance + ' ' + web3.symbol"></p>
+            </div>
+          </div>
+
+          <div class="card p-6 mb-6">
+            <h4 class="font-medium mb-4">Enviar fondos</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <input x-model="web3.sendTo" placeholder="Dirección destino" class="bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-3 text-sm">
+              <input x-model="web3.sendAmount" type="number" placeholder="Monto" class="bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-3 text-sm">
+              <button @click="sendFunds()" class="btn-primary text-white rounded-xl text-sm font-medium" :disabled="!web3.connected">Enviar</button>
+            </div>
+            <p x-show="web3.txHash" class="text-xs text-vita-green mt-3 font-mono" x-text="'Tx: ' + web3.txHash"></p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <div class="card p-6">
+              <h4 class="font-medium mb-4 flex items-center gap-2"><i data-lucide="qr-code" class="w-4 h-4"></i> Recibir</h4>
+              <div class="flex flex-col items-center">
+                <canvas id="receiveQR" class="mb-3 rounded-xl bg-white p-2"></canvas>
+                <p class="font-mono text-xs text-center break-all" x-text="web3.address || 'Conectá una wallet'"></p>
+              </div>
+            </div>
+            <div class="card p-6">
+              <h4 class="font-medium mb-4 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i> Historial</h4>
+              <template x-for="tx in web3.history" :key="tx.hash">
+                <div class="py-2 border-b border-gray-100 dark:border-slate-800 last:border-0 text-sm">
+                  <div class="flex justify-between"><span x-text="tx.type"></span><span class="text-xs text-gray-400" x-text="tx.amount"></span></div>
+                  <p class="text-xs text-gray-400 font-mono" x-text="tx.hash.substring(0,16)+'...'"></p>
+                </div>
+              </template>
+              <p x-show="web3.history.length===0" class="text-xs text-gray-400">Sin movimientos</p>
+            </div>
+          </div>
+
+          <div class="card p-6">
+            <h4 class="font-medium mb-4">Wallets internas (TRC20)</h4>
+            <template x-for="(w, i) in web3.internalWallets" :key="i">
+              <div class="flex justify-between py-3 border-b border-gray-100 dark:border-slate-800 last:border-0 text-sm items-center">
+                <div>
+                  <p class="font-mono text-xs" x-text="w.address"></p>
+                  <p class="text-xs text-gray-400" x-text="w.balance + ' USDT'"></p>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-slate-800">TRC20</span>
+              </div>
+            </template>
+            <button @click="createInternalWallet()" class="mt-4 text-sm text-vita-blue hover:underline">+ Crear wallet interna</button>
+          </div>
+        </div>
+
+
+        <!-- SWAP ARS → USDT -->
+        <div x-show="section === 'swap'" x-cloak class="fade-in">
+          <div class="mb-6">
+            <h3 class="font-semibold text-lg flex items-center gap-2"><i data-lucide="repeat" class="w-5 h-5 text-vita-teal"></i> Swap ARS → USDT</h3>
+            <p class="text-xs text-gray-400 mt-1">Conversión automática al alcanzar 50.000 ARS por wallet</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <template x-for="w in wallets" :key="w.id">
+              <div class="card p-6">
+                <div class="flex justify-between items-start mb-3">
+                  <div>
+                    <h4 class="font-medium" x-text="w.name"></h4>
+                    <p class="text-xs text-gray-400" x-text="w.id"></p>
+                  </div>
+                  <span class="text-xs px-2 py-1 rounded-full" :class="(w.ars_balance||0) >= 50000 ? 'bg-vita-green/10 text-vita-green' : 'bg-amber-50 text-amber-600'" x-text="(w.ars_balance||0) >= 50000 ? 'Listo' : 'Acumulando'"></span>
+                </div>
+                <div class="space-y-2 text-sm mb-4">
+                  <div class="flex justify-between"><span class="text-gray-500">Balance ARS</span><span class="font-medium" x-text="formatARS(w.ars_balance)"></span></div>
+                  <div class="flex justify-between"><span class="text-gray-500">Umbral</span><span>50.000 ARS</span></div>
+                  <div class="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-vita-blue to-vita-teal h-2 rounded-full" :style="'width:'+Math.min(100,(w.ars_balance||0)/500)+'%'"></div>
+                  </div>
+                </div>
+                <button @click="triggerSwap(w.id)" :disabled="(w.ars_balance||0) < 50000" class="w-full py-2.5 rounded-xl text-sm font-medium transition" :class="(w.ars_balance||0) >= 50000 ? 'btn-primary text-white' : 'bg-gray-100 dark:bg-slate-800 text-gray-400 cursor-not-allowed'">
+                  Convertir a USDT
+                </button>
+              </div>
+            </template>
+          </div>
+          <div class="card p-6">
+            <h4 class="font-medium mb-4">Historial de conversiones</h4>
+            <template x-for="s in swapHistory" :key="s.id">
+              <div class="flex justify-between py-3 border-b border-gray-100 dark:border-slate-800 last:border-0 text-sm">
+                <div>
+                  <p x-text="s.wallet"></p>
+                  <p class="text-xs text-gray-400" x-text="formatDate(s.timestamp)"></p>
+                </div>
+                <div class="text-right">
+                  <p class="font-medium" x-text="formatARS(s.ars) + ' → ' + s.usdt + ' USDT'"></p>
+                  <p class="text-xs text-vita-green" x-text="s.status"></p>
+                </div>
+              </div>
+            </template>
+            <p x-show="swapHistory.length===0" class="text-xs text-gray-400">Sin conversiones</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function dashboard() {
+      return {
+        section: 'dashboard', role: 'Administrador', dark: false,
+        nav: [
+          {id:'dashboard', label:'Dashboard', icon:'layout-dashboard'},
+          {id:'wallets', label:'Billeteras', icon:'credit-card'},
+          {id:'transactions', label:'Transacciones', icon:'arrow-left-right'},
+          {id:'payins', label:'Payins', icon:'plus-circle'},
+          {id:'users', label:'Usuarios', icon:'users'},
+          {id:'audit', label:'Audit', icon:'clipboard-list'},
+          {id:'webhooks', label:'Webhooks', icon:'webhook'},
+          {id:'web3', label:'Web3 Wallets', icon:'wallet'},
+          {id:'swap', label:'Swap ARS→USDT', icon:'repeat'}
+        ],
+        kpis: {}, wallets: [], transactions: [], txFilter: '', payins: [], users: [], audit: [], webhooks: [],
+        showCreate: false, newCuit: '', newAmount: '',
+        web3: { connected: false, address: '', chain: '', balance: '0', symbol: 'USDT', sendTo: '', sendAmount: '',
+        
+        showReceive: false,
+        txHistory: [],
+        loadHistory() {
+          this.txHistory = [
+            {hash: '0xabc', type: 'Recibido', amount: '120.5'},
+            {hash: '0xdef', type: 'Enviado', amount: '45.0'}
+          ];
+        },
+ txHash: '', internalWallets: ['TXyz...abc', 'TAbc...def'] },
+        get currentTitle() { return this.nav.find(n=>n.id===this.section)?.label || ''; },
+        get filteredTx() { return this.txFilter ? this.transactions.filter(t=>t.type===this.txFilter) : this.transactions; },
+        formatARS(n) { return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n||0); },
+        formatDate(iso) { return iso ? new Date(iso).toLocaleString('es-AR') : ''; },
+        async init() {
+          setTimeout(() => this.initCharts(), 300); 
+          this.dark = localStorage.getItem('darkMode')==='true'; 
+          if(this.dark) document.documentElement.classList.add('dark'); 
+          await this.refresh(); 
+          this.$nextTick(() => lucide.createIcons());
+        },
+        toggleDark() { this.dark=!this.dark; localStorage.setItem('darkMode',this.dark); document.documentElement.classList.toggle('dark',this.dark); this.$nextTick(() => lucide.createIcons()); },
+        async refresh() {
+          try {
+            const [d,w,t,p,u,a,wh] = await Promise.all([
+              fetch('/api/dashboard').then(r=>r.json()),
+              fetch('/api/wallets').then(r=>r.json()),
+              fetch('/api/transactions').then(r=>r.json()),
+              fetch('/api/payins').then(r=>r.json()),
+              fetch('/api/users').then(r=>r.json()),
+              fetch('/api/audit').then(r=>r.json()),
+              fetch('/api/webhooks').then(r=>r.json())
+            ]);
+            this.kpis = d.kpis||{}; this.wallets = w.wallets||[]; this.transactions = t.transactions||[];
+            this.payins = p.payins||[]; this.users = u.users||[]; this.audit = a.audit||[]; this.webhooks = wh.webhooks||[];
+            this.$nextTick(() => lucide.createIcons());
+          } catch(e) { console.error(e); }
+          const trendCtx = document.getElementById('trendChart');
+          if (trendCtx) {
+            if (this._trendChart) this._trendChart.destroy();
+            const days = ['1','5','10','15','20','25','30'];
+            const values = [12000, 28000, 45000, 62000, 78000, 91000, 105000];
+            this._trendChart = new Chart(trendCtx, {
+              type: 'line',
+              data: {
+                labels: days.map(d => 'Día ' + d),
+                datasets: [{
+                  label: 'Volumen ARS acumulado',
+                  data: values,
+                  borderColor: '#0066FF',
+                  backgroundColor: 'rgba(0,102,255,0.1)',
+                  fill: true,
+                  tension: 0.4,
+                  pointRadius: 3,
+                  pointBackgroundColor: '#0066FF'
+                }]
+              },
+              options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+          }
+        },
+        async changeRole() { await fetch('/api/role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:this.role})}); await this.refresh(); },
+        async createPayin() {
+          const res = await fetch('/api/payins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cuit:this.newCuit,amount_ars:parseFloat(this.newAmount)})});
+          if(res.ok){ this.showCreate=false; this.newCuit=this.newAmount=''; await this.refresh(); } else alert(await res.text());
+        },
+
+
+        generateQR() {
+          const canvas = document.getElementById('receiveQR');
+          if (canvas && this.web3.address && window.QRCode) {
+            QRCode.toCanvas(canvas, this.web3.address, { width: 160, margin: 1 }, () => {});
+          }
+        },
+        async connectTron() {
+          if (window.tronWeb && window.tronWeb.ready) {
+            this.web3.connected = true;
+            this.web3.address = window.tronWeb.defaultAddress.base58;
+            this.web3.chain = 'TRON';
+            this.web3.symbol = 'TRX';
+            try {
+              const bal = await window.tronWeb.trx.getBalance(this.web3.address);
+              this.web3.balance = (bal / 1e6).toFixed(2);
+            } catch(e) { this.web3.balance = '0'; }
+            this.generateQR();
+            this.$nextTick(() => lucide.createIcons());
+          } else {
+            alert('TronLink no detectado. Instalalo o usá MetaMask.');
+          }
+        },
+        async connectWallet() {
+          if (!window.ethereum) { alert('MetaMask no detectado'); return; }
+          try {
+            const provider = new ethers.BrowserProvider(window.ethereum);
+            await provider.send('eth_requestAccounts', []);
+            const signer = await provider.getSigner();
+            const addr = await signer.getAddress();
+            const network = await provider.getNetwork();
+            const bal = await provider.getBalance(addr);
+            this.web3.connected = true;
+            this.web3.address = addr;
+            this.web3.chain = network.name || 'Unknown';
+            this.web3.balance = ethers.formatEther(bal);
+            this.web3.symbol = 'ETH';
+            this.$nextTick(() => lucide.createIcons());
+          } catch(e) { alert('Error al conectar: ' + e.message); }
+        },
+        async sendFunds() {
+          if (!this.web3.connected || !this.web3.sendTo || !this.web3.sendAmount) return alert('Completá los campos');
+          try {
+            const provider = new ethers.BrowserProvider(window.ethereum);
+            const signer = await provider.getSigner();
+            const tx = await signer.sendTransaction({ to: this.web3.sendTo, value: ethers.parseEther(this.web3.sendAmount) });
+            this.web3.txHash = tx.hash;
+            await tx.wait();
+            alert('Enviado');
+            await this.connectWallet();
+          } catch(e) { alert('Error: ' + e.message); }
+        },
+        createInternalWallet() {
+          const id = 'T' + Math.random().toString(36).substring(2, 15);
+          this.web3.internalWallets.push(id);
+        },
+        async accredit(id) {
+          if(!confirm('¿Acreditar?')) return;
+          const res = await fetch('/api/payins/'+id+'/accredit',{method:'POST'});
+          if(res.ok) await this.refresh(); else alert(await res.text());
+        },
+
+        initCharts() { this.renderCharts(); },
+        renderCharts() {
+          if (!window.Chart) return;
+          const volCtx = document.getElementById('volumeChart');
+          const thrCtx = document.getElementById('thresholdChart');
+          if (volCtx && this.wallets.length) {
+            if (this._volChart) this._volChart.destroy();
+            this._volChart = new Chart(volCtx, {
+              type: 'bar',
+              data: {
+                labels: this.wallets.map(w => w.name || w.id),
+                datasets: [{
+                  label: 'Volumen USD',
+                  data: this.wallets.map(w => w.monthly_volume_usd || 0),
+                  backgroundColor: 'rgba(0,102,255,0.7)',
+                  borderRadius: 6
+                }, {
+                  label: 'Límite',
+                  data: this.wallets.map(() => 2500),
+                  backgroundColor: 'rgba(0,201,167,0.3)',
+                  borderRadius: 6
+                }]
+              },
+              options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+            });
+          }
+          if (thrCtx && this.wallets.length) {
+            if (this._thrChart) this._thrChart.destroy();
+            this._thrChart = new Chart(thrCtx, {
+              type: 'bar',
+              data: {
+                labels: this.wallets.map(w => w.name || w.id),
+                datasets: [{
+                  label: 'Progreso %',
+                  data: this.wallets.map(w => w.threshold_progress || 0),
+                  backgroundColor: this.wallets.map(w => (w.threshold_progress||0) > 80 ? 'rgba(239,68,68,0.7)' : 'rgba(16,185,129,0.7)'),
+                  borderRadius: 6
+                }]
+              },
+              options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+          }
+        },
+      }
+    }
+    document.addEventListener('alpine:init', () => lucide.createIcons());
+  </script>
+</body>
+</html>

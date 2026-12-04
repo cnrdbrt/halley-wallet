@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthHeader, Button, ErrorText, Screen } from '@halley/ui';
-import { api, errorMessage, isMock } from '../../api';
+import { api, errorMessage } from '../../api';
 import { sessionStarted } from '../../app/session';
 import { useDrafts } from '../../state/drafts';
 import { useUi } from '../../state/ui';
 
-/** Account creation is Telegram OAuth only. There is no password and no other channel. */
+/** Account creation is Telegram only. There is no password and no other channel. */
 export function Signup() {
   const navigate = useNavigate();
   const setDrafts = useDrafts((s) => s.set);
@@ -32,18 +32,14 @@ export function Signup() {
   }
 
   return (
-    <Screen variant="auth">
+    <Screen variant="auth" className="welcome">
       <AuthHeader kicker="Crear cuenta" onBack={() => navigate('/welcome')} />
-      <h1 className="title" style={{ margin: '18px 0 0' }}>Creá tu cuenta</h1>
-      <div className="lede">El registro es solo con Telegram. Hali no pide contraseña.</div>
-      <div className="note" style={{ marginTop: 18, padding: 14 }}>
-        <b>Telegram</b>
-        <div style={{ marginTop: 6 }}>Hali quiere acceder a tu nombre de usuario para abrir la billetera.</div>
-      </div>
+      <h1 className="welcome-name" style={{ fontSize: 44 }}>Con Telegram.</h1>
+      <p className="welcome-line">Hali abre la cuenta con tu usuario de Telegram. No hay contraseña en el alta.</p>
       <ErrorText>{err}</ErrorText>
-      {isMock && <div className="fine">Demo: Telegram autoriza la cuenta en este paso.</div>}
-      <Button className="push" onClick={authorize} disabled={busy}>Continuar con Telegram</Button>
-      <Button variant="ghost" onClick={authorize} disabled={busy} style={{ marginTop: 8 }}>Autorizar</Button>
+      <div className="welcome-actions">
+        <Button variant="telegram" onClick={authorize} disabled={busy}><span>➤</span>Continuar con Telegram</Button>
+      </div>
     </Screen>
   );
 }

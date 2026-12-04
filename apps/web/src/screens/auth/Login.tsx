@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { LoginResult } from '@halley/shared';
-import { AuthHeader, Button, ErrorText, Screen, Segmented, TextInput } from '@halley/ui';
+import { AuthHeader, Button, ErrorText, Screen, TextInput } from '@halley/ui';
 import { api, errorMessage } from '../../api';
 import { sessionStarted } from '../../app/session';
 import { useServerConfig } from '../../hooks/queries';
@@ -13,7 +13,7 @@ export function Login() {
   const setDrafts = useDrafts((s) => s.set);
   const ui = useUi();
   const telegram = useServerConfig().data?.features.telegram !== false;
-  const [mode, setMode] = useState<'password' | 'telegram'>(ui.lastHandle || !ui.lastTelegramUsername ? 'password' : 'telegram');
+  const [mode, setMode] = useState<'password' | 'telegram'>('telegram');
   const [handle, setHandle] = useState(ui.lastHandle);
   const [tgUser, setTgUser] = useState(ui.lastTelegramUsername);
   const [pw, setPw] = useState('');
@@ -64,15 +64,8 @@ export function Login() {
   return (
     <Screen variant="auth">
       <AuthHeader kicker="Iniciar sesión" onBack={() => navigate('/welcome')} />
-      <div className="push" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <div className="logo-mark" style={{ width: 40, height: 40, borderRadius: 11, fontSize: 20 }}>H</div>
-        <h1 className="title title--lg" style={{ margin: '18px 0 0' }}>Hola de nuevo</h1>
-      </div>
-      {telegram && <Segmented
-        label="Método de acceso" size="13" value={mode} style={{ marginTop: 18 }}
-        onChange={(m) => { setMode(m); setErr(''); }}
-        options={[{ id: 'password', label: 'Contraseña' }, { id: 'telegram', label: 'Telegram' }]}
-      />}
+      <h1 className="welcome-name" style={{ fontSize: 44, marginTop: 28 }}>Hola de nuevo.</h1>
+      <p className="welcome-line">Entrá con el Telegram de tu cuenta.</p>
       {mode === 'password' || !telegram ? (
         <>
           <TextInput
@@ -88,6 +81,11 @@ export function Login() {
           />
           <ErrorText>{err}</ErrorText>
           <Button onClick={logIn} disabled={busy} style={{ marginTop: 8 }}>Continuar</Button>
+          {telegram && (
+            <button type="button" className="auth-quiet" onClick={() => { setMode('telegram'); setErr(''); }}>
+              Volver a Telegram
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -104,6 +102,9 @@ export function Login() {
           <Button variant="telegram" onClick={sendCode} disabled={busy} style={{ marginTop: 8 }}>
             <span>➤</span>Enviame el código
           </Button>
+          <button type="button" className="auth-quiet" onClick={() => { setMode('password'); setErr(''); }}>
+            Entrar con usuario y contraseña
+          </button>
         </>
       )}
       <button type="button" className="link-btn" onClick={() => navigate('/recover')}>

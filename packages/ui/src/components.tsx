@@ -8,10 +8,11 @@ export function Screen(props: {
   children: ReactNode;
   style?: CSSProperties;
   label?: string;
+  className?: string;
 }) {
   return (
     <main
-      className={cx('screen', props.variant === 'auth' && 'screen--auth')}
+      className={cx('screen', props.variant === 'auth' && 'screen--auth', props.className)}
       style={props.style}
       aria-label={props.label}
     >

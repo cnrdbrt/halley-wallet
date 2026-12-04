@@ -70,11 +70,12 @@
 
 :root {
   --font: 'Lato', 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --telegram: #2aabee;
   --frame-w: 360px;
   --frame-h: 640px;
-  --page-bg: #e8e8e8;
+  --page-bg: #f3f2ef;
   --ok: #00bb8d;
 
   --r-xs: 8px;
