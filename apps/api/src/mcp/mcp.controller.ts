@@ -37,8 +37,8 @@ export class McpController {
       protocol: 'mcp',
       transport: 'json-rpc http POST /mcp',
       auth: 'Authorization: Bearer <user JWT or agent token>',
-      docs: 'https://wallet.jailbroken.tech/docs/mcp.html',
-      markdown: 'https://wallet.jailbroken.tech/docs/mcp.html#copy-md',
+      docs: 'https://wallet.hardallow.online/docs/mcp.html',
+      markdown: 'https://wallet.hardallow.online/docs/mcp.html#copy-md',
       providers: ['Kraken', 'OKX', 'Coinbase', 'CoinGecko'],
       tools: MCP_TOOLS.map((t) => ({
         name: t.name,

@@ -5,7 +5,7 @@ Two production surfaces:
 | Surface | What | Where |
 |---|---|---|
 | **Wallet PWA** | Static `apps/web` (mock by default, or HTTP against the API) | Cloudflare Pages |
-| **Full stack** | API + signer + Postgres + Redis + wallet + console | Docker on the host behind `wallet.jailbroken.tech` |
+| **Full stack** | API + signer + Postgres + Redis + wallet + console | Docker on the host behind `wallet.hardallow.online` |
 
 ## A. Cloudflare Pages (wallet UI)
 
@@ -31,7 +31,7 @@ In Pages → Settings → Environment variables (Production):
 
 ```
 VITE_API_MODE=http
-VITE_API_URL=https://wallet.jailbroken.tech/api
+VITE_API_URL=https://wallet.hardallow.online/api
 ```
 
 Redeploy after changing them. CORS / cookies must allow the Pages origin on the API
@@ -44,10 +44,10 @@ bash build.sh
 npx wrangler pages dev apps/web/dist
 ```
 
-## B. Full stack at wallet.jailbroken.tech
+## B. Full stack at wallet.hardallow.online
 
 Requires a Linux host with Docker, a TLS terminator (Caddy/nginx/Cloudflare Tunnel)
-that forwards `https://wallet.jailbroken.tech` → `127.0.0.1:18080`, and secrets.
+that forwards `https://wallet.hardallow.online` → `127.0.0.1:18080`, and secrets.
 
 ```bash
 cp .env.prod.example .env
@@ -66,10 +66,10 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml exec api node dist/cli/create-admin.js you@example.com OWNER
 ```
 
-Health: `https://wallet.jailbroken.tech/api/health`  
-Wallet: `https://wallet.jailbroken.tech/`  
-Console: `https://wallet.jailbroken.tech/console/`  
-Docs: `https://wallet.jailbroken.tech/docs/`
+Health: `https://wallet.hardallow.online/api/health`  
+Wallet: `https://wallet.hardallow.online/`  
+Console: `https://wallet.hardallow.online/console/`  
+Docs: `https://wallet.hardallow.online/docs/`
 
 ### Before trusting real funds
 

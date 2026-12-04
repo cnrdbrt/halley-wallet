@@ -1,4 +1,4 @@
-# Production stack for https://wallet.jailbroken.tech
+# Production stack for https://wallet.hardallow.online
 #   docker compose -f docker-compose.prod.yml up -d --build
 name: halley-web3
 
@@ -6,7 +6,7 @@ x-build: &build
   context: .
   dockerfile: infra/docker/Dockerfile
   args:
-    PUBLIC_API_URL: https://wallet.jailbroken.tech/api
+    PUBLIC_API_URL: https://wallet.hardallow.online/api
     VITE_BASE: /console/
 
 services:
@@ -73,8 +73,8 @@ services:
       PORT: "3000"
       DATABASE_URL: postgresql://halley:${POSTGRES_PASSWORD}@postgres:5432/halley_mainnet?schema=public
       REDIS_URL: redis://redis:6379/3
-      WEB_ORIGIN: https://wallet.jailbroken.tech
-      ADMIN_ORIGIN: https://wallet.jailbroken.tech
+      WEB_ORIGIN: https://wallet.hardallow.online
+      ADMIN_ORIGIN: https://wallet.hardallow.online
       JWT_SECRET: ${JWT_SECRET}
       DATA_KEY_HEX: ${DATA_KEY_HEX}
       COOKIE_PATH: /api/auth
@@ -85,12 +85,12 @@ services:
       MAINNET_ACK: "I understand this API moves real funds"
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_BOT_USERNAME: halleywalletbot
-      TELEGRAM_WEBHOOK_URL: https://wallet.jailbroken.tech/api/telegram/webhook
+      TELEGRAM_WEBHOOK_URL: https://wallet.hardallow.online/api/telegram/webhook
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET}
       TRONGRID_API_KEY: ${TRONGRID_API_KEY:-}
       CRYPTOCARDIUM_API_KEY: ${CRYPTOCARDIUM_API_KEY:-}
       CRYPTOCARDIUM_API_URL: https://api.cryptocardium.com/v1
-      CRYPTOCARDIUM_WEBHOOK_URL: https://wallet.jailbroken.tech/api/cards/webhooks/cryptocardium
+      CRYPTOCARDIUM_WEBHOOK_URL: https://wallet.hardallow.online/api/cards/webhooks/cryptocardium
       CRYPTOCARDIUM_SIGNING_SECRET: ${CRYPTOCARDIUM_SIGNING_SECRET:-}
     expose:
       - "3000"

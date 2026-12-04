@@ -2,7 +2,7 @@
 # Cloudflare Pages build entrypoint.
 # Builds the wallet PWA (apps/web). Default mode is the in-browser mock so the
 # Pages deployment is self-contained. Override at build time:
-#   VITE_API_MODE=http VITE_API_URL=https://wallet.jailbroken.tech/api
+#   VITE_API_MODE=http VITE_API_URL=https://wallet.hardallow.online/api
 set -euo pipefail
 
 cd "$(dirname "$0")"

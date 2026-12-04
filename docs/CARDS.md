@@ -14,7 +14,7 @@ Provider-opaque card product. Swap the issuer later without rewriting the wallet
 ```
 CRYPTOCARDIUM_API_KEY=ccm_live_…
 CRYPTOCARDIUM_API_URL=https://api.cryptocardium.com/v1
-CRYPTOCARDIUM_WEBHOOK_URL=https://wallet.jailbroken.tech/api/cards/webhooks/cryptocardium
+CRYPTOCARDIUM_WEBHOOK_URL=https://wallet.hardallow.online/api/cards/webhooks/cryptocardium
 # optional if you paste the signing_secret from POST /v1/webhooks
 CRYPTOCARDIUM_SIGNING_SECRET=
 ```

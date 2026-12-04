@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Loading, Toast } from '@halley/ui';
 import { api, isMock, resetDemoData } from '../api';
+import { BottomNav, shouldShowBottomNav } from '../components/BottomNav';
 import { useMe, useServerConfig } from '../hooks/queries';
 import { useDrafts } from '../state/drafts';
 import { flash, useUi } from '../state/ui';
@@ -11,15 +12,17 @@ import { showIncomingNotice } from '../lib/notify';
 
 const AUTO_LOCK_MS = 5 * 60_000;
 
-/** The 360×600 frame, theme + accent, toast, and session bootstrap. */
+/** The phone frame, Vita-style theme + accent, toast, and session bootstrap. */
 export function Shell() {
   const auth = useUi((s) => s.auth);
   const theme = useUi((s) => s.theme);
   const accent = useUi((s) => s.accent);
   const toast = useUi((s) => s.toast);
   const setAuth = useUi((s) => s.setAuth);
+  const location = useLocation();
   const { data: cfg } = useServerConfig();
   const network = isMock ? ' · demo' : cfg?.mode === 'testnet' ? ' · TESTNET' : '';
+  const showNav = auth === 'in' && shouldShowBottomNav(location.pathname);
 
   useEffect(() => {
     let alive = true;
@@ -30,34 +33,36 @@ export function Shell() {
   }, [setAuth]);
 
   useEffect(() => {
-    // Phones and the installed PWA are full-bleed: paint the page behind the frame to match.
-    document.documentElement.style.setProperty('--page-bg', theme === 'dark' ? '#141312' : '#f5f4f2');
+    document.documentElement.style.setProperty('--page-bg', theme === 'dark' ? '#0e0e0e' : '#e8e8e8');
   }, [theme]);
 
   return (
     <div className="stage">
-      <div className="stage-caption">Halley · custodial wallet{network}</div>
+      <div className="stage-caption">Halley · wallet.hardallow.online{network}</div>
       <div className="frame" data-theme={theme} data-accent={accent}>
         <Toast text={toast} />
-        {auth === 'unknown' ? <Loading /> : <Outlet />}
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingBottom: showNav ? 'var(--nav-h)' : 0 }}>
+          {auth === 'unknown' ? <Loading label="Cargando…" /> : <Outlet />}
+        </div>
+        {auth === 'in' && <BottomNav />}
         {auth === 'in' && <Live />}
       </div>
       {!isMock && cfg?.mode === 'testnet' && (
-        <div className="stage-note">Testnet: coins here have no value. Never send real funds to a testnet address.</div>
+        <div className="stage-note">Testnet: las monedas no valen. No envíes fondos reales a una dirección de testnet.</div>
       )}
       {isMock && (
         <div className="stage-note">
-          Demo mode: balances, chains and bank rails are simulated in your browser. Never send real funds to a demo
-          address or enter a real recovery phrase.{' '}
+          Modo demo: saldos, cadenas y rieles bancarios se simulan en el navegador. Nunca mandes fondos reales ni pegues
+          una frase de recuperación real.{' '}
           <button
             type="button"
             onClick={() => {
-              if (!window.confirm('Erase all demo accounts and balances in this browser?')) return;
+              if (!window.confirm('¿Borrar todas las cuentas y saldos demo de este navegador?')) return;
               resetDemoData();
               window.location.assign(import.meta.env.BASE_URL);
             }}
           >
-            Reset demo data
+            Resetear demo
           </button>
         </div>
       )}

@@ -31,8 +31,8 @@ export function Login() {
 
   async function logIn() {
     if (busy) return;
-    if (!handle.trim()) return setErr('Enter your username');
-    if (!pw) return setErr('Enter your password');
+    if (!handle.trim()) return setErr('Ingresá tu usuario');
+    if (!pw) return setErr('Ingresá tu contraseña');
     setBusy(true);
     try {
       const res = await api.auth.loginPassword({ userHandle: handle.trim(), password: pw });
@@ -47,13 +47,13 @@ export function Login() {
   async function sendCode() {
     if (busy) return;
     const name = tgUser.trim().replace(/^@/, '');
-    if (!name) return setErr('Enter your Telegram username');
+    if (!name) return setErr('Ingresá tu usuario de Telegram');
     setBusy(true);
     try {
       const { challengeId } = await api.auth.loginTelegramSend({ telegramUsername: name });
       ui.remember({ lastTelegramUsername: name });
       setDrafts({ challenge: { challengeId, purpose: 'tglogin', twofaMethod: null } });
-      flash('Code sent to Telegram');
+      flash('Código enviado a Telegram');
       navigate('/login/otp');
     } catch (e) {
       setErr(errorMessage(e));
@@ -63,51 +63,51 @@ export function Login() {
 
   return (
     <Screen variant="auth">
-      <AuthHeader kicker="Log in" onBack={() => navigate('/welcome')} />
+      <AuthHeader kicker="Iniciar sesión" onBack={() => navigate('/welcome')} />
       <div className="push" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="logo-mark" style={{ width: 40, height: 40, borderRadius: 11, fontSize: 20 }}>H</div>
-        <h1 className="title title--lg" style={{ margin: '18px 0 0' }}>Welcome back</h1>
+        <h1 className="title title--lg" style={{ margin: '18px 0 0' }}>Hola de nuevo</h1>
       </div>
       {telegram && <Segmented
-        label="Sign-in method" size="13" value={mode} style={{ marginTop: 18 }}
+        label="Método de acceso" size="13" value={mode} style={{ marginTop: 18 }}
         onChange={(m) => { setMode(m); setErr(''); }}
-        options={[{ id: 'password', label: 'Password' }, { id: 'telegram', label: 'Telegram' }]}
+        options={[{ id: 'password', label: 'Contraseña' }, { id: 'telegram', label: 'Telegram' }]}
       />}
       {mode === 'password' || !telegram ? (
         <>
           <TextInput
-            variant="auth" value={handle} placeholder="Username" autoComplete="username" autoCapitalize="none"
-            spellCheck={false} aria-label="Username" style={{ marginTop: 12 }}
+            variant="auth" value={handle} placeholder="Usuario" autoComplete="username" autoCapitalize="none"
+            spellCheck={false} aria-label="Usuario" style={{ marginTop: 12 }}
             onChange={(e) => { setHandle(e.target.value); setErr(''); }}
           />
           <TextInput
-            variant="auth" type="password" value={pw} bad={!!err} placeholder="Password" autoComplete="current-password"
-            aria-label="Password" style={{ marginTop: 8 }}
+            variant="auth" type="password" value={pw} bad={!!err} placeholder="Contraseña" autoComplete="current-password"
+            aria-label="Contraseña" style={{ marginTop: 8 }}
             onChange={(e) => { setPw(e.target.value); setErr(''); }}
             onKeyDown={(e) => e.key === 'Enter' && void logIn()}
           />
           <ErrorText>{err}</ErrorText>
-          <Button onClick={logIn} disabled={busy} style={{ marginTop: 8 }}>Log in</Button>
+          <Button onClick={logIn} disabled={busy} style={{ marginTop: 8 }}>Continuar</Button>
         </>
       ) : (
         <>
           <TextInput
-            variant="auth" value={tgUser} bad={!!err} placeholder="@your_telegram" autoCapitalize="none" spellCheck={false}
-            aria-label="Telegram username" style={{ marginTop: 12 }}
+            variant="auth" value={tgUser} bad={!!err} placeholder="@tu_telegram" autoCapitalize="none" spellCheck={false}
+            aria-label="Usuario de Telegram" style={{ marginTop: 12 }}
             onChange={(e) => { setTgUser(e.target.value); setErr(''); }}
             onKeyDown={(e) => e.key === 'Enter' && void sendCode()}
           />
           <div className="note" style={{ marginTop: 8, padding: 12, fontSize: 13 }}>
-            We'll message a 6-digit login code to the Telegram account linked to this wallet.
+            Te mandamos un código de 6 dígitos al Telegram vinculado a esta billetera.
           </div>
           <ErrorText>{err}</ErrorText>
           <Button variant="telegram" onClick={sendCode} disabled={busy} style={{ marginTop: 8 }}>
-            <span>➤</span>Send me a login code
+            <span>➤</span>Enviame el código
           </Button>
         </>
       )}
       <button type="button" className="link-btn" onClick={() => navigate('/recover')}>
-        Lost access? Use your recovery code
+        ¿Perdiste el acceso? Usá tu código de recuperación
       </button>
     </Screen>
   );

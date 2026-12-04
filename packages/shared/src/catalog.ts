@@ -95,8 +95,8 @@ export const getCrypto = (sym: string) => getAsset(sym) as CryptoAsset;
 export const getFiat = (sym: string) => getAsset(sym) as FiatAsset;
 
 export const ACCENTS = [
+  { id: 'blue', color: '#005fee', ink: '#ffffff' },
   { id: 'orange', color: '#ff5c1a', ink: '#0b0c0f' },
-  { id: 'blue', color: '#3b7cff', ink: '#ffffff' },
   { id: 'green', color: '#22c55e', ink: '#0b0c0f' },
   { id: 'violet', color: '#8b5cf6', ink: '#ffffff' },
   { id: 'gold', color: '#f5b90b', ink: '#0b0c0f' },

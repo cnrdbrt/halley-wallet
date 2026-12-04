@@ -75,8 +75,8 @@
     <span class="brand">Halley MCP</span>
     <a href="/docs/">Reference</a>
     <a class="active" href="/docs/mcp.html">MCP for agents</a>
-    <a href="https://wallet.jailbroken.tech">Wallet</a>
-    <a href="https://jailbroken.tech">Landing</a>
+    <a href="https://wallet.hardallow.online">Wallet</a>
+    <a href="https://hardallow.online">Landing</a>
   </header>
 
   <div class="actions" id="toolbar">
@@ -93,24 +93,24 @@
     <p>Halley exposes an MCP server so Grok, Claude, Cursor or Codex can read balances, mint deposit addresses, quote, swap, send and request pay — with the same custody rules as the app. No seed phrase on the client. Quotes use the median of Kraken, OKX, Coinbase and CoinGecko.</p>
 
     <h2>Endpoint</h2>
-    <div class="snippet"><button class="copy-mini" type="button">Copy</button><pre id="ep">POST https://wallet.jailbroken.tech/api/mcp
+    <div class="snippet"><button class="copy-mini" type="button">Copy</button><pre id="ep">POST https://wallet.hardallow.online/api/mcp
 Authorization: Bearer &lt;token&gt;
 Content-Type: application/json</pre></div>
 
     <h2>Get a token</h2>
     <p>Log in as the user, then mint a 90-day agent token (revoked if they sign out other devices):</p>
-    <div class="snippet"><button class="copy-mini" type="button">Copy</button><pre>curl -s https://wallet.jailbroken.tech/api/auth/login/password \
+    <div class="snippet"><button class="copy-mini" type="button">Copy</button><pre>curl -s https://wallet.hardallow.online/api/auth/login/password \
   -H 'content-type: application/json' \
   -d '{"userHandle":"yourname","password":"..."}'
 
-curl -s https://wallet.jailbroken.tech/api/auth/agent/token \
+curl -s https://wallet.hardallow.online/api/auth/agent/token \
   -H "authorization: Bearer $ACCESS"</pre></div>
 
     <h2>Claude / Cursor mcp.json</h2>
     <div class="snippet"><button class="copy-mini" type="button">Copy</button><pre>{
   "mcpServers": {
     "halley": {
-      "url": "https://wallet.jailbroken.tech/api/mcp",
+      "url": "https://wallet.hardallow.online/api/mcp",
       "headers": { "Authorization": "Bearer PASTE_AGENT_TOKEN" }
     }
   }
@@ -127,18 +127,18 @@ curl -s https://wallet.jailbroken.tech/api/auth/agent/token \
   <footer>
     <div>Halley Wallet · custodial MCP</div>
     <div class="links">
-      <a href="https://wallet.jailbroken.tech">Wallet</a>
+      <a href="https://wallet.hardallow.online">Wallet</a>
       <a href="/docs/">API</a>
       <a href="/docs/mcp.html">MCP</a>
       <a href="https://t.me/halleywalletbot">@halleywalletbot</a>
-      <a href="https://jailbroken.tech">jailbroken.tech</a>
+      <a href="https://hardallow.online">hardallow.online</a>
     </div>
   </footer>
   <div id="toast"></div>
 
   <script>
-    const MCP = 'https://wallet.jailbroken.tech/api/mcp';
-    const PAGE = 'https://wallet.jailbroken.tech/docs/mcp.html';
+    const MCP = 'https://wallet.hardallow.online/api/mcp';
+    const PAGE = 'https://wallet.hardallow.online/docs/mcp.html';
     const toastEl = document.getElementById('toast');
     function toast(msg) {
       toastEl.textContent = msg;

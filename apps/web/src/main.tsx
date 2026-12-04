@@ -1,3 +1,5 @@
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
 import '@fontsource-variable/manrope';
 import '@halley/ui/tokens.css';
 import '@halley/ui/base.css';

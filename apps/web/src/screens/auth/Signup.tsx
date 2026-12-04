@@ -7,23 +7,29 @@ export function Signup() {
   const telegram = useServerConfig().data?.features.telegram !== false;
   return (
     <Screen variant="auth">
-      <AuthHeader kicker="Create account · 1 of 2" onBack={() => navigate('/welcome')} />
-      <h1 className="title" style={{ margin: '18px 0 0' }}>How do you want to sign in?</h1>
-      <div className="lede">No email needed. Pick one — you can add the other later.</div>
+      <AuthHeader kicker="Crear cuenta · 1 de 2" onBack={() => navigate('/welcome')} />
+      <h1 className="title" style={{ margin: '18px 0 0' }}>¿Cómo querés entrar?</h1>
+      <div className="lede">Sin email. Elegí uno — después podés sumar el otro.</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
         <MethodButton
-          icon="•••" name="Password" sub="Choose a password. Works on any device."
+          icon="•••"
+          name="Contraseña"
+          sub="Elegí una contraseña. Funciona en cualquier dispositivo."
           onClick={() => navigate('/signup/password')}
         />
         {telegram && (
           <MethodButton
-            telegram icon="➤" name="Telegram" sub="No password. Log in with a code from the Halley bot."
+            telegram
+            icon="➤"
+            name="Telegram"
+            sub="Sin contraseña. Entrá con un código del bot de Halley."
             onClick={() => navigate('/signup/telegram')}
           />
         )}
       </div>
       <div className="note push" style={{ padding: 12 }}>
-        <b>Either way you get a recovery code.</b> It's the only way back in if you lose your password or Telegram.
+        <b>En ambos casos te damos un código de recuperación.</b> Es la única forma de volver si perdés la contraseña o
+        Telegram.
       </div>
     </Screen>
   );

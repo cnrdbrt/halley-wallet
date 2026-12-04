@@ -8,9 +8,9 @@ import { useDrafts } from '../../state/drafts';
 import { flash, useUi } from '../../state/ui';
 
 const COPY = {
-  signup: { kicker: 'Create account · 2 of 2', title: 'Choose a password', back: '/signup' },
-  recover: { kicker: 'Recover access · new password', title: 'Set a new password', back: '/recover' },
-  change: { kicker: 'Security · new password', title: 'Set a new password', back: '/settings' },
+  signup: { kicker: 'Crear cuenta · 2 de 2', title: 'Elegí una contraseña', back: '/signup' },
+  recover: { kicker: 'Recuperar acceso · nueva contraseña', title: 'Nueva contraseña', back: '/recover' },
+  change: { kicker: 'Seguridad · nueva contraseña', title: 'Nueva contraseña', back: '/settings' },
 } as const;
 
 /** One screen, three jobs: sign-up, post-recovery reset, and change-password from Settings. */
@@ -36,7 +36,7 @@ export function SetPassword({ mode }: { mode: keyof typeof COPY }) {
     }
     const p = passwordSchema.safeParse(pw);
     if (!p.success) return setErr({ field: 'pw', text: p.error.issues[0].message });
-    if (pw !== pw2) return setErr({ field: 'pw', text: 'Passwords don’t match' });
+    if (pw !== pw2) return setErr({ field: 'pw', text: 'Las contraseñas no coinciden' });
 
     setBusy(true);
     try {
@@ -54,7 +54,7 @@ export function SetPassword({ mode }: { mode: keyof typeof COPY }) {
         navigate('/signup/recovery', { replace: true });
       } else {
         await api.security.changePassword({ password: pw });
-        flash('Password changed');
+        flash('Contraseña actualizada');
         navigate('/settings', { replace: true });
       }
     } catch (e) {
@@ -71,28 +71,28 @@ export function SetPassword({ mode }: { mode: keyof typeof COPY }) {
       <AuthHeader kicker={copy.kicker} onBack={() => navigate(copy.back)} />
       <div className="push">
         <h1 className="title title--lg" style={{ margin: 0 }}>{copy.title}</h1>
-        <div className="lede">At least 8 characters. Halley can't reset it for you — your recovery code can.</div>
+        <div className="lede">Mínimo 8 caracteres. Halley no puede resetearla — tu código de recuperación sí.</div>
       </div>
       {mode === 'signup' && (
         <TextInput
-          variant="auth" value={handle} bad={err?.field === 'handle'} placeholder="Username (6–20 characters)"
-          autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} aria-label="Username"
+          variant="auth" value={handle} bad={err?.field === 'handle'} placeholder="Usuario (6–20 caracteres)"
+          autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} aria-label="Usuario"
           style={{ marginTop: 24 }}
           onChange={(e) => { setHandle(e.target.value.replace(/[^a-zA-Z0-9_.]/g, '')); setErr(null); }}
         />
       )}
       <TextInput
-        variant="auth" type="password" value={pw} bad={err?.field === 'pw'} placeholder="Password"
-        autoComplete="new-password" aria-label="Password" style={{ marginTop: mode === 'signup' ? 8 : 24 }}
+        variant="auth" type="password" value={pw} bad={err?.field === 'pw'} placeholder="Contraseña"
+        autoComplete="new-password" aria-label="Contraseña" style={{ marginTop: mode === 'signup' ? 8 : 24 }}
         onChange={(e) => { setPw(e.target.value); setErr(null); }}
       />
       <TextInput
-        variant="auth" type="password" value={pw2} bad={err?.field === 'pw'} placeholder="Repeat password"
-        autoComplete="new-password" aria-label="Repeat password" style={{ marginTop: 8 }}
+        variant="auth" type="password" value={pw2} bad={err?.field === 'pw'} placeholder="Repetí la contraseña"
+        autoComplete="new-password" aria-label="Repetí la contraseña" style={{ marginTop: 8 }}
         onChange={(e) => { setPw2(e.target.value); setErr(null); }} onKeyDown={onEnter}
       />
       <ErrorText>{err?.text}</ErrorText>
-      <Button onClick={submit} disabled={busy} style={{ marginTop: 8 }}>Continue</Button>
+      <Button onClick={submit} disabled={busy} style={{ marginTop: 8 }}>Continuar</Button>
     </Screen>
   );
 }

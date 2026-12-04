@@ -14,28 +14,30 @@ export function RecoveryCode() {
 
   if (!issued) return <Navigate to="/" replace />;
 
+  const method = issued.methodLabel === 'password' ? 'contraseña' : issued.methodLabel;
+
   return (
     <Screen variant="auth">
-      <AuthHeader kicker="Almost done" />
-      <h1 className="title" style={{ margin: '18px 0 0' }}>Your recovery code</h1>
+      <AuthHeader kicker="Casi listo" />
+      <h1 className="title" style={{ margin: '18px 0 0' }}>Tu código de recuperación</h1>
       <div className="lede">
-        Write it down and keep it offline. If you lose your {issued.methodLabel}, this code is the only way back into
-        your account.
+        Anotalo y guardalo offline. Si perdés tu {method}, este código es la única forma de volver a tu cuenta.
       </div>
       <RecoveryCodeBox code={issued.recoveryCode} />
       <label className="check push" style={{ alignItems: 'flex-start', lineHeight: 1.4, fontSize: 13 }}>
         <input type="checkbox" checked={saved} onChange={() => setSaved(!saved)} style={{ margin: '2px 0 0' }} />
-        I saved it somewhere safe. Halley can't show it again.
+        Lo guardé en un lugar seguro. Halley no lo vuelve a mostrar.
       </label>
       <Button
-        disabled={!saved} style={{ marginTop: 14 }}
+        disabled={!saved}
+        style={{ marginTop: 14 }}
         onClick={() => {
           navigate('/', { replace: true });
-          flash(issued.restored ? 'Access restored' : 'Welcome to Halley');
+          flash(issued.restored ? 'Acceso restaurado' : 'Bienvenido a Halley');
           setDrafts({ issued: null });
         }}
       >
-        Open my wallet
+        Abrí mi billetera
       </Button>
     </Screen>
   );
@@ -45,16 +47,18 @@ export function RecoveryCodeBox({ code }: { code: string }) {
   return (
     <>
       <button
-        type="button" aria-label="Copy recovery code"
-        onClick={async () => (await copyText(code)) && flash('Recovery code copied')}
+        type="button"
+        aria-label="Copiar código de recuperación"
+        onClick={async () => (await copyText(code)) && flash('Código copiado')}
         style={{
-          marginTop: 22, padding: '18px 12px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--panel)',
-          color: 'var(--fg)', cursor: 'pointer', font: '800 20px/1.4 var(--font)', letterSpacing: '.12em', wordBreak: 'break-all',
+          marginTop: 22, padding: '18px 12px', border: '1px solid var(--line)', borderRadius: 12,
+          background: 'var(--panel)', color: 'var(--fg)', cursor: 'pointer',
+          font: '800 20px/1.4 var(--font)', letterSpacing: '.12em', wordBreak: 'break-all',
         }}
       >
         {code}
       </button>
-      <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--mute)', marginTop: 6 }}>tap to copy</div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--mute)', marginTop: 6 }}>tocá para copiar</div>
     </>
   );
 }

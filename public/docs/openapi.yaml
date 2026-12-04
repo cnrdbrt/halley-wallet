@@ -7,7 +7,7 @@ info:
     Auth: `Authorization: Bearer <access>` (15 min) plus `halley_refresh` cookie on `/api/auth`.
     Agents: `POST /auth/agent/token` then MCP at `/mcp`.
 servers:
-  - url: https://wallet.jailbroken.tech/api
+  - url: https://wallet.hardallow.online/api
     description: production
 paths:
   /health:

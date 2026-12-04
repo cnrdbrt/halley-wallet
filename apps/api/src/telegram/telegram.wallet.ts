@@ -89,7 +89,7 @@ export class TelegramWalletBot {
     }
 
     if (!me) {
-      await this.send(chatId, `Vinculá Telegram en Halley primero (cuenta → Telegram) y volvé.\nhttps://wallet.jailbroken.tech`);
+      await this.send(chatId, `Vinculá Telegram en Halley primero (cuenta → Telegram) y volvé.\nhttps://wallet.hardallow.online`);
       return 'handled';
     }
 
@@ -192,7 +192,7 @@ export class TelegramWalletBot {
       `/withdraw ${EX} tron T… — igual, retiro`,
       `/swap ${EX} SOL — conversión interna (confirmar acá)`,
       `/request ${EX} @user — pedirle a otro user o bot`,
-      'Cards — https://wallet.jailbroken.tech/cards (Visa/MC, Apple Pay)',
+      'Cards — https://wallet.hardallow.online/cards (Visa/MC, Apple Pay)',
       `En cualquier chat: <code>@halleywalletbot ${EX}</code> para cotizar o pedir a otro bot.`,
     ].join('\n');
   }

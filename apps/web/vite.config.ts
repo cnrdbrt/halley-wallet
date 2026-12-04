@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
             description: 'USDT, TRX, SOL, BNB and cash in one account.',
             display: 'standalone',
             start_url: '/',
-            theme_color: '#141312',
-            background_color: '#141312',
+            theme_color: '#005fee',
+            background_color: '#ffffff',
             icons: [
               { src: 'favicon-32.png', sizes: '32x32', type: 'image/png', purpose: 'any' },
               { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

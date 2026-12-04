@@ -247,7 +247,7 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
     const user: UserRec = {
       id: uid(), ...init, recoveryHash: await hashSecret(normalizeRecoveryCode(recoveryCode)),
       twofaMethod: null, totpSecret: null, pendingTotpSecret: null, kycTier: 0,
-      prefs: { displayCurrency: 'USD', theme: 'dark', accent: 'orange', hideBalances: false, hiddenAssets: [], assetSort: 'value' },
+      prefs: { displayCurrency: 'USD', theme: 'light', accent: 'blue', hideBalances: false, hiddenAssets: [], assetSort: 'value' },
       createdAt: now(),
     };
     db.users.push(user);
