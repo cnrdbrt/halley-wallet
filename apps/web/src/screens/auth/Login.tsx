@@ -132,7 +132,7 @@ export function Login() {
   return (
     <Screen variant="auth">
       <AuthHeader kicker="Iniciar sesión" onBack={() => navigate('/welcome')} />
-      <div className="push" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginTop: 8 }}>
         <div className="logo-mark" style={{ width: 40, height: 40, borderRadius: 11, fontSize: 20 }}>H</div>
         <h1 className="title title--lg" style={{ margin: '18px 0 0' }}>Hola de nuevo</h1>
       </div>
