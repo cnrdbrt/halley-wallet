@@ -26,6 +26,7 @@ import { Swap } from '../screens/Swap';
 import { TwoFactor } from '../screens/TwoFactor';
 import { TxDetail } from '../screens/TxDetail';
 import { Orchestrator, OrchestratorDesk } from '../screens/Orchestrator';
+import { PayGate, UsdtGate } from '../screens/OrchestratorGate';
 import { Cards } from '../screens/Cards';
 import { CardDetail } from '../screens/CardDetail';
 
@@ -75,6 +76,8 @@ const routes: RouteObject[] = [
           { path: '/settings/password', element: <SetPassword mode="change" /> },
         ],
       },
+      { path: '/orchestrator/gate/pay/:id', element: <PayGate /> },
+      { path: '/orchestrator/gate/usdt/:identifier', element: <UsdtGate /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

@@ -89,6 +89,7 @@ export function createMockApi(opts: MockOptions): HalleyApi & {
   })();
   const orchestrator = new VitaOrchestrator({
     vita: new MemoryVitaBusiness(), web3: new MemoryWeb3(), snapshot: savedOrch,
+    publicOrigin: typeof globalThis.location === 'object' ? globalThis.location.origin : undefined,
   });
   const orchestratorReady = (async () => {
     if (savedOrch) {
